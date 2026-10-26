@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efe9da">
+<meta name="description" content="Pass the Panda: every phone is a tile on one big grid. Tilt to roll the panda to your neighbour; together the room draws its journey.">
+<title>Pass the Panda · Tilt it on</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='4' width='48' height='58' rx='9' fill='%230e7a57'/%3E%3Crect x='8' y='2' width='48' height='54' rx='9' fill='%23fbf6e7'/%3E%3Ccircle cx='21' cy='18' r='7' fill='%2317201c'/%3E%3Ccircle cx='43' cy='18' r='7' fill='%2317201c'/%3E%3Ccircle cx='32' cy='30' r='16' fill='%23fff' stroke='%2317201c' stroke-width='2'/%3E%3Cellipse cx='25' cy='28' rx='4.5' ry='6' fill='%2317201c' transform='rotate(-25 25 28)'/%3E%3Cellipse cx='39' cy='28' rx='4.5' ry='6' fill='%2317201c' transform='rotate(25 39 28)'/%3E%3Cellipse cx='32' cy='36' rx='3' ry='2' fill='%2317201c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&text=%E7%86%8A%E7%8C%AB&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+/* Look: a mahjong table. Every phone is an ivory tile with a jade back; missing neighbours are bamboo fences;
+   cinnabar (the red of mahjong numerals and seals) means "your turn". Dark mode is the green felt itself. */
+:root {
+  color-scheme: light;
+  --bg: #efe9da; --bg-2: #e4dcc7; --card: #fffcf3; --ink: #17201c; --muted: #5a645d; --line: #d3c9b0;
+  --jade: #0e7a57; --jade-soft: #0e7a5726; --cinnabar: #c43a22; --gold: #a87a08; --blue: #2456a6;
+  --tile: #fbf6e7; --tile-edge: #0e7a57; --tile-ink: #17201c; --fence: #4f8a3c; --fence-node: #2f5e24;
+  --shadow: 0 10px 30px #2a20101c;
+  --display: "Young Serif", Georgia, serif; --sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif; --seal: "Ma Shan Zheng", serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b241d; --bg-2: #0f2d24; --card: #12342a; --ink: #eef0e6; --muted: #9fb5a9; --line: #255043;
+  --jade: #3fcf9b; --jade-soft: #3fcf9b2b; --cinnabar: #ff6b4a; --gold: #f0bf4c; --blue: #86a9ff;
+  --tile: #f1ead4; --tile-edge: #1f9a70; --tile-ink: #17201c; --fence: #79b85e; --fence-node: #4d8a39;
+  --shadow: 0 10px 30px #0008;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--sans) }
+body { background-image: radial-gradient(var(--bg-2) 1px, transparent 1.3px); background-size: 9px 9px }
+button, input, select { font: inherit; color: inherit }
+button { cursor: pointer; touch-action: manipulation }
+:focus-visible { outline: 3px solid var(--cinnabar); outline-offset: 2px }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .45em; min-height: 44px; padding: .55em 1em; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); font-weight: 600; white-space: nowrap }
+.btn:hover:not(:disabled) { border-color: var(--jade) }
+.btn:disabled { opacity: .45; cursor: default }
+.btn.primary { background: var(--jade); color: #fff; border-color: var(--jade) }
+:root[data-theme="dark"] .btn.primary { color: #06261c }
+.btn.accent { background: var(--cinnabar); color: #fff; border-color: var(--cinnabar) }
+.btn.small { min-height: 36px; padding: .35em .75em; font-size: 14px }
+.btn.on { border-color: var(--jade); box-shadow: inset 0 0 0 1.5px var(--jade) }
+select.btn { appearance: none; padding-right: 1.6em; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 13px) 55%, calc(100% - 8px) 55%; background-size: 5px 5px; background-repeat: no-repeat }
+select.btn.small { padding-right: 2.2em }
+.pill { display: inline-flex; align-items: center; gap: .4em; padding: .25em .7em; border: 1px solid var(--line); border-radius: 99px; font-size: 13px; color: var(--muted); background: var(--card); white-space: nowrap }
+.pill b { color: var(--ink); font-variant-numeric: tabular-nums }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold) }
+.dot.live { background: var(--jade); box-shadow: 0 0 0 3px var(--jade-soft) }
+.brand { font: 400 clamp(20px, 2.6vw, 30px)/1 var(--display); letter-spacing: -.01em; white-space: nowrap }
+.brand em { color: var(--cinnabar); font-style: normal }
+.eyebrow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 650 }
+.icon-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); display: inline-grid; place-items: center; flex: none }
+.seal { font: 400 1em/1 var(--seal); color: #fff; background: var(--cinnabar); border-radius: 6px; padding: .12em .16em .02em; display: inline-block; transform: rotate(-4deg) }
+
+/* ---------- Landing ---------- */
+#landing { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px }
+.sheet { width: min(560px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: clamp(22px, 5vw, 40px); box-shadow: var(--shadow) }
+.sheet h1 { font: 400 clamp(46px, 11vw, 76px)/.98 var(--display); margin: 10px 0 14px; letter-spacing: -.02em }
+.sheet h1 em { color: var(--cinnabar); font-style: normal }
+.demo { display: flex; gap: 8px; margin: 18px 0; align-items: flex-end }
+.demo span { width: 40px; aspect-ratio: 3/4; border-radius: 7px; background: var(--tile); box-shadow: 0 4px 0 var(--tile-edge), 0 6px 12px #0002; display: grid; place-items: center; color: var(--tile-ink); font-size: 18px; animation: rise .6s both }
+.demo span:nth-child(2) { animation-delay: .1s } .demo span:nth-child(3) { animation-delay: .2s } .demo span:nth-child(4) { animation-delay: .3s } .demo span:nth-child(5) { animation-delay: .4s }
+.demo .has { animation: rise .6s both, hop 2.4s .8s ease-in-out infinite }
+@keyframes rise { from { opacity: 0; transform: translateY(10px) } }
+@keyframes hop { 0%, 100% { transform: none } 50% { transform: translateY(-6px) } }
+.join-row { display: flex; gap: 8px; margin-top: 10px }
+.join-row input { flex: 1; min-width: 0; min-height: 48px; border: 1.5px solid var(--line); border-radius: 10px; padding: 0 14px; background: var(--bg); text-transform: uppercase; letter-spacing: .2em; font-weight: 700 }
+.or { display: flex; align-items: center; gap: 10px; margin: 20px 0 6px; color: var(--muted); font-size: 13px }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line) }
+.fine { font-size: 13px; color: var(--muted); margin-top: 18px }
+
+/* ---------- Participant ---------- */
+#player { max-width: 560px; margin: 0 auto; height: 100dvh; display: flex; flex-direction: column; padding: max(8px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom)) }
+.p-head { display: flex; align-items: center; gap: 8px; padding: 2px 0 8px }
+.p-head .spacer { flex: 1 }
+.coord { font: 400 15px/1 var(--display); padding: .35em .6em; border-radius: 8px; background: var(--tile); color: var(--tile-ink); box-shadow: 0 2px 0 var(--tile-edge); font-variant-numeric: tabular-nums }
+/* Fixed-height banner: its text changes every few seconds and must never move the board. */
+.banner { height: 62px; border-radius: 14px; padding: 8px 14px; display: flex; align-items: center; gap: 12px; background: var(--card); border: 1.5px solid var(--line); overflow: hidden }
+.banner i { font-size: 26px; color: var(--jade); flex: none }
+.banner div { min-width: 0 }
+.banner strong { display: block; font: 400 19px/1.15 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.banner span { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.banner .count { margin-left: auto; font: 400 26px/1 var(--display); font-variant-numeric: tabular-nums; flex: none }
+.banner.turn { background: var(--cinnabar); border-color: var(--cinnabar); color: #fff; animation: beckon 1s ease-in-out infinite }
+.banner.turn i, .banner.turn span { color: #fff }
+.banner.good { border-color: var(--jade); background: color-mix(in srgb, var(--jade) 14%, var(--card)) }
+@keyframes beckon { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--cinnabar) 30%, transparent) } }
+.board-wrap { flex: 1; min-height: 200px; position: relative; margin: 10px 0 8px; border-radius: 18px; touch-action: none; user-select: none; -webkit-user-select: none }
+.board-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.board-wrap.turn::after { content: ""; position: absolute; inset: -4px; border-radius: 22px; border: 3px solid var(--cinnabar); animation: beckon 1s ease-in-out infinite; pointer-events: none }
+.under { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: center }
+.under canvas { width: 92px; height: 92px; border-radius: 12px; background: var(--card); border: 1px solid var(--line) }
+.stats { font-size: 13px; color: var(--muted); display: grid; gap: 3px; min-width: 0 }
+.stats div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.stats b { color: var(--ink); font-variant-numeric: tabular-nums }
+progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 99px; background: var(--bg-2); overflow: hidden }
+progress::-webkit-progress-bar { background: var(--bg-2) }
+progress::-webkit-progress-value { background: var(--jade); border-radius: 99px }
+progress::-moz-progress-bar { background: var(--jade) }
+.tools { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px }
+.tools .btn { flex-direction: column; gap: 0; font-size: 12px; padding: .4em .2em }
+.tools .btn i { font-size: 18px }
+.tools .btn.nudge { border-color: var(--cinnabar); color: var(--cinnabar); animation: beckon 1.2s ease-in-out infinite }
+.setup { display: grid; gap: 10px }
+.consent { display: flex; gap: 8px; align-items: center; justify-content: center; font-size: 13px; line-height: 1.35; color: var(--muted) }
+.consent input { width: 18px; height: 18px; accent-color: var(--jade); flex: none }
+.diag { font-size: 11px; line-height: 16px; height: 16px; color: var(--muted); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; font-variant-numeric: tabular-nums; opacity: .8 }
+.toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; background: var(--ink); color: var(--bg); padding: 10px 8px 10px 16px; border-radius: 12px; font-weight: 600; transition: .25s; pointer-events: none; z-index: 50; width: max-content; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 8px }
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto }
+.toast button { flex: none; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: inherit; font-size: 20px; display: grid; place-items: center; opacity: .75 }
+
+/* ---------- Presenter ---------- */
+#presenter { height: 100dvh; display: grid; grid-template-rows: auto auto 1fr auto; grid-template-columns: minmax(0, 1fr); overflow: hidden }
+.bar { display: flex; align-items: center; gap: 10px 14px; padding: 10px 16px }
+.bar .spacer { flex: 1 }
+.counts { display: flex; gap: 6px; flex: 1; min-width: 0; overflow: hidden; mask-image: linear-gradient(90deg, #000 92%, transparent) }
+.progress-row { display: flex; align-items: center; gap: 12px; padding: 0 16px 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums }
+.progress-row progress { flex: 1; height: 10px }
+.progress-row b { color: var(--ink) }
+.main { position: relative; min-height: 0; display: grid; grid-template-columns: 1fr auto }
+.stage-box { position: relative; min-height: 0; min-width: 0 }
+#stage { width: 100%; height: 100%; display: block; outline: none }
+.side { width: clamp(220px, 20vw, 320px); padding: 14px; border-left: 1px solid var(--line); background: var(--card); display: flex; flex-direction: column; gap: 12px; overflow: hidden auto }
+.qr { display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center }
+.qr img { width: 100%; aspect-ratio: 1; image-rendering: pixelated; background: #fff; padding: 8px; border-radius: 8px }
+.room-code { font: 400 clamp(24px, 2.3vw, 38px)/1.1 var(--display); letter-spacing: .06em; color: var(--cinnabar) }
+.url { font-size: 12px; color: var(--muted); word-break: break-all }
+.feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px }
+.feed li { display: grid; grid-template-columns: 18px 1fr auto; gap: 6px; align-items: center; animation: rise .35s both }
+.feed li i { color: var(--jade) }
+.feed li.timeout i { color: var(--gold) } .feed li.rescue i, .feed li.flight i { color: var(--cinnabar) }
+.feed li span:last-child { color: var(--muted); font-variant-numeric: tabular-nums }
+.legend { font-size: 12px; color: var(--muted); display: grid; gap: 4px }
+.legend .ramp { height: 8px; border-radius: 99px }
+.legend div { display: flex; justify-content: space-between }
+.controls { display: flex; gap: 8px; padding: 10px 16px 14px; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--card) 70%, transparent) }
+.controls .group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding-right: 10px; border-right: 1px solid var(--line) }
+.controls .group:last-child { border-right: 0 }
+.tip { position: absolute; z-index: 20; pointer-events: none; background: var(--ink); color: var(--bg); padding: 8px 10px; border-radius: 10px; font-size: 13px; line-height: 1.4; max-width: 260px; box-shadow: var(--shadow) }
+.tip b { font: 400 18px/1 var(--display); display: block; margin-bottom: 2px }
+.empty-hint { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; text-align: center; padding: 16px; font: 400 clamp(26px, 3.6vw, 50px)/1.15 var(--display); color: var(--muted) }
+.finale-card { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); text-align: center; pointer-events: none; animation: rise .8s both }
+.finale-card h2 { font: 400 clamp(30px, 4vw, 60px)/1 var(--display); margin: 0 }
+.finale-card p { margin: 6px 0 0; color: var(--muted); font-size: clamp(14px, 1.4vw, 20px) }
+details.menu { position: relative }
+details.menu summary { list-style: none }
+details.menu summary::-webkit-details-marker { display: none }
+details.menu .items { position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 30; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 6px; display: grid; gap: 4px; min-width: 230px; box-shadow: var(--shadow) }
+details.menu .items .btn { justify-content: flex-start }
+details.menu label { display: flex; gap: 8px; align-items: center; padding: 6px 8px; font-size: 14px }
+@media (max-width: 900px) {
+  .main { grid-template-columns: 1fr; grid-template-rows: 1fr auto }
+  .side { width: auto; border-left: 0; border-top: 1px solid var(--line); flex-direction: row; padding: 10px 16px }
+  .qr { flex-direction: row; text-align: left } .qr img { width: 100px; flex: none }
+  .feed, .legend { display: none }
+  .controls .group { border-right: 0; padding-right: 0 }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+</style>
+</head>
+<body>
+<!-- Landing: create (presenter) or join (participant) -->
+<main id="landing" hidden>
+  <div class="sheet">
+    <div class="eyebrow">A tilt relay · 3 to 300 phones</div>
+    <h1>Pass the <em>Panda</em></h1>
+    <div class="demo" aria-hidden="true"><span></span><span></span><span class="has"><i class="bi bi-emoji-smile"></i></span><span></span><span></span></div>
+    <p>Every phone becomes one tile of a giant grid. When the panda rolls onto your screen, tilt to send it to a neighbour. Get it through every phone in the room before time runs out.</p>
+    <button class="btn primary" id="create" style="width:100%"><i class="bi bi-easel"></i> Create a room and present</button>
+    <div class="or">or join a room</div>
+    <form class="join-row" id="join-form">
+      <input id="join-code" placeholder="ROOM CODE" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" minlength="8" maxlength="8" required>
+      <button class="btn" type="submit">Join <i class="bi bi-arrow-right"></i></button>
+    </form>
+    <p class="fine">No login. Messages travel over a public MQTT relay, so the room code is public. Your phone sends only where its panda is rolling, a few times a second, never raw sensor streams. Motion sensors need HTTPS and, on iPhone, a tap to allow.</p>
+  </div>
+</main>
+
+<!-- Participant -->
+<main id="player" hidden>
+  <header class="p-head">
+    <div class="brand">Pass the <em>Panda</em></div>
+    <div class="spacer"></div>
+    <span class="coord" id="p-coord" title="Your position on the grid: x grows east, y grows north">·</span>
+    <span class="pill" title="Connection to the room"><i class="dot" id="p-dot"></i><span id="p-net">Connecting</span></span>
+    <button class="icon-btn theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi bi-moon-stars"></i></button>
+  </header>
+  <div class="banner" id="p-banner" role="status" aria-live="polite"><i class="bi bi-hourglass-split"></i><div><strong>Finding your tile</strong><span>Joining the room</span></div><b class="count" id="p-count"></b></div>
+  <div class="board-wrap" id="board-wrap"><canvas id="board" tabindex="0" aria-label="Your tile in the centre, your neighbours around it. Tilt the phone to roll the panda; arrow keys also work."></canvas></div>
+  <section class="setup" id="setup">
+    <button class="btn accent" id="start" style="min-height:62px;font-size:18px"><i class="bi bi-phone-flip"></i> Start: tilt to roll</button>
+    <label class="consent" title="In-tile panda positions and timing only: no name or device ID"><input type="checkbox" id="trace"><span>Optional: share my anonymous roll timing for research</span></label>
+  </section>
+  <section id="playing" hidden>
+    <div class="under">
+      <canvas id="mini" width="184" height="184" aria-label="Map of your neighbourhood"></canvas>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="recenter" title="Make the way you hold the phone now the flat position"><i class="bi bi-bullseye"></i>Recenter</button>
+      <button class="btn" id="mode" title="Switch between tilting and dragging with your finger"><i class="bi bi-hand-index"></i><span>Finger</span></button>
+      <button class="btn" id="sound" title="Chime when the panda arrives"><i class="bi bi-bell"></i><span>Sound on</span></button>
+    </div>
+  </section>
+  <div class="diag" id="p-diag" aria-label="Diagnostics"></div>
+</main>
+
+<!-- Presenter -->
+<main id="presenter" hidden>
+  <header class="bar">
+    <div class="brand">Pass the <em>Panda</em></div>
+    <span class="pill" title="Relay connection"><i class="dot" id="h-dot"></i><span id="h-net">Connecting</span></span>
+    <div class="counts" id="counts"></div>
+    <button class="btn small" id="pin" title="Show or hide the join QR code"><i class="bi bi-qr-code"></i> QR</button>
+    <button class="icon-btn theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi bi-moon-stars"></i></button>
+    <button class="icon-btn" id="fullscreen" title="Fullscreen" aria-label="Fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
+  </header>
+  <div class="progress-row"><span id="phase-label">Lobby</span><progress id="progress" max="1" value="0" title="Live phones the panda has visited"></progress><span id="progress-text"></span></div>
+  <div class="main">
+    <div class="stage-box">
+      <canvas id="stage" tabindex="0" aria-label="The grid of phones. Arrow keys move between tiles; details appear in a tooltip."></canvas>
+      <div class="empty-hint" id="empty-hint">Scan the code to take a tile</div>
+      <div class="finale-card" id="finale-card" hidden><h2 id="finale-title"></h2><p id="finale-sub"></p></div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <aside class="side" id="side">
+      <div class="qr" id="qr-panel">
+        <img id="qr" alt="QR code linking to this room">
+        <div>
+          <div class="eyebrow">Join with your phone</div>
+          <div class="room-code" id="room-code"></div>
+          <div class="url" id="join-url"></div>
+          <button class="btn small" id="copy" style="margin-top:8px"><i class="bi bi-clipboard"></i> Copy link</button>
+        </div>
+      </div>
+      <div class="legend" title="Route segments are coloured by how long ago the panda crossed them">
+        <div class="eyebrow">Route age</div>
+        <div class="ramp" id="ramp"></div>
+        <div><span id="ramp-new">just now</span><span id="ramp-old">30 s ago</span></div>
+      </div>
+      <div><div class="eyebrow" style="margin-bottom:6px">Hand-offs</div><ul class="feed" id="feed" aria-live="polite"></ul></div>
+    </aside>
+  </div>
+  <nav class="controls" aria-label="Presenter controls">
+    <div class="group">
+      <button class="btn primary small" id="play"><i class="bi bi-play-fill"></i> Start</button>
+      <button class="btn small" id="finale" title="End the round and show the artwork"><i class="bi bi-stars"></i> Finale</button>
+      <button class="btn small" id="replay" title="Replay every route from the start"><i class="bi bi-film"></i> Replay</button>
+    </div>
+    <div class="group">
+      <button class="btn small" id="add-panda" title="Drop another panda onto a free phone far from the others"><i class="bi bi-plus-circle"></i> Add panda</button>
+      <select class="btn small" id="length" title="Round length" aria-label="Round length">
+        <option value="60000">1 min round</option><option value="120000" selected>2 min round</option><option value="180000">3 min round</option><option value="300000">5 min round</option>
+      </select>
+    </div>
+    <div class="group">
+      <details class="menu"><summary class="btn small"><i class="bi bi-download"></i> Export</summary>
+        <div class="items">
+          <button class="btn small" id="png"><i class="bi bi-image"></i> Artwork PNG</button>
+          <button class="btn small" id="svg"><i class="bi bi-vector-pen"></i> Artwork SVG</button>
+          <button class="btn small" id="journey"><i class="bi bi-map"></i> Journey summary JSON</button>
+          <button class="btn small" id="jsonl"><i class="bi bi-filetype-json"></i> Transfer events JSONL</button>
+        </div>
+      </details>
+      <details class="menu"><summary class="btn small"><i class="bi bi-people"></i> Simulate</summary>
+        <div class="items">
+          <label><input type="checkbox" id="chaos" checked> Slow, wrong-way and idle players, drop-outs, rejoins, late joins</label>
+          <button class="btn small" data-sim="3">Add 3 virtual phones</button>
+          <button class="btn small" data-sim="30">Add 30 virtual phones</button>
+          <button class="btn small" data-sim="300">Add 300 virtual phones</button>
+          <button class="btn small" id="sim-stop" title="Frees their tiles now"><i class="bi bi-person-x"></i> Remove virtual phones</button>
+        </div>
+      </details>
+      <button class="btn small" id="reset" title="New round: same tiles, no pandas, nobody visited"><i class="bi bi-arrow-counterclockwise"></i> New round</button>
+      <button class="btn small" id="new-room" title="Start over with a new room code"><i class="bi bi-plus-square"></i> New room</button>
+    </div>
+  </nav>
+</main>
+<div class="toast" id="toast"><span id="toast-text" role="status"></span><button id="toast-close" title="Dismiss" aria-label="Dismiss notification"><i class="bi bi-x-lg"></i></button></div>
+<script type="module">
+// @ts-check
+import { MqttClient, LocalBus } from "../shared/mqtt.js";
+import { TiltSensor, requestMotion } from "../shared/tilt.js";
+import {
+  DIRS, SCREEN, DIR_NAMES, NAMES, NEIGHBOURS, SPIRAL, CELL, label, indexOf, route, tiltToAccel, pandaColor, ageColor, lane, segments, fitBoard,
+  topics, presenterKey, verifier, PandaRoom, PandaSession, virtualPhone, simulatedCrowd, VIRTUAL_ID, journey, eventsJSONL, artworkSVG, clockText,
+} from "./panda.js";
+
+/** @returns {any} */
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const ROOM = /^[A-HJ-NP-Z2-9]{8}$/;
+const store = {
+  get: (key) => { try { return JSON.parse(localStorage.getItem(key) ?? "null"); } catch { return null; } },
+  set: (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } },
+};
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const compass = (dx, dy) => (dy > 0 ? "north" : dy < 0 ? "south" : "") + (dx && dy ? "-" : "") + (dx > 0 ? "east" : dx < 0 ? "west" : "");
+const ARROWS = { N: "bi-arrow-up-circle-fill", E: "bi-arrow-right-circle-fill", S: "bi-arrow-down-circle-fill", W: "bi-arrow-left-circle-fill" };
+
+// ---------- Theme ----------
+let onTheme = () => {};
+function setTheme(theme, remember = false) {
+  document.documentElement.dataset.theme = theme;
+  // Only an explicit toggle overrides the OS preference on later visits.
+  if (remember) store.set("pass-the-panda:theme", theme);
+  document.querySelector('meta[name="theme-color"]').content = css("--bg");
+  for (const b of document.querySelectorAll(".theme-toggle i")) b.className = theme === "dark" ? "bi bi-sun" : "bi bi-moon-stars";
+  onTheme();
+}
+setTheme(store.get("pass-the-panda:theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+for (const b of document.querySelectorAll(".theme-toggle")) b.addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true));
+
+let toastTimer;
+function toast(text, ms = 2800) {
+  $("toast-text").textContent = text; $("toast").classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("show"), ms);
+}
+$("toast-close").onclick = () => { clearTimeout(toastTimer); $("toast").classList.remove("show"); };
+
+// ---------- Drawing helpers shared by phone and presenter ----------
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+
+/** A mahjong tile: ivory face over a jade back that shows as a thick lower edge. */
+function drawTile(g, x, y, w, h, { face, edge, alpha = 1, depth = 0.06 }) {
+  const d = Math.max(1.5, h * depth), r = Math.min(w, h) * 0.14;
+  g.globalAlpha = alpha;
+  g.fillStyle = edge; roundRect(g, x, y + d, w, h - d, r); g.fill();
+  g.fillStyle = face; roundRect(g, x, y, w, h - d, r); g.fill();
+  g.globalAlpha = 1;
+}
+
+/** The panda, rolled by `angle`. `scarf` is its identity colour. */
+function drawPanda(g, x, y, r, angle = 0, scarf = "#c43a22", alpha = 1) {
+  g.save(); g.globalAlpha = alpha; g.translate(x, y); g.rotate(angle);
+  const ink = "#1b1b1b";
+  g.fillStyle = ink;
+  for (const s of [-1, 1]) { g.beginPath(); g.arc(s * r * 0.64, -r * 0.66, r * 0.36, 0, 7); g.fill(); }
+  g.fillStyle = "#fdfcf7"; g.strokeStyle = ink; g.lineWidth = Math.max(1, r * 0.06);
+  g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.stroke();
+  g.fillStyle = ink;
+  for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * r * 0.37, -r * 0.06, r * 0.22, r * 0.31, s * 0.55, 0, 7); g.fill(); }
+  g.fillStyle = "#fff";
+  for (const s of [-1, 1]) { g.beginPath(); g.arc(s * r * 0.34, -r * 0.1, r * 0.085, 0, 7); g.fill(); }
+  g.fillStyle = ink; g.beginPath(); g.ellipse(0, r * 0.26, r * 0.13, r * 0.085, 0, 0, 7); g.fill();
+  g.strokeStyle = scarf; g.lineWidth = r * 0.2; g.lineCap = "round";
+  g.beginPath(); g.arc(0, 0, r * 0.9, Math.PI * 0.28, Math.PI * 0.72); g.stroke();
+  g.restore();
+}
+
+/** Bamboo fence along a closed edge: green canes with darker nodes. */
+function drawFence(g, x0, y0, x1, y1, thick) {
+  g.save();
+  g.lineCap = "round"; g.strokeStyle = css("--fence"); g.lineWidth = thick;
+  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / (thick * 3.2)));
+  g.strokeStyle = css("--fence-node"); g.lineWidth = thick * 0.28; g.lineCap = "butt";
+  const nx = -(y1 - y0), ny = x1 - x0, nl = Math.hypot(nx, ny) || 1;
+  for (let i = 1; i < n; i++) {
+    const px = x0 + ((x1 - x0) * i) / n, py = y0 + ((y1 - y0) * i) / n;
+    g.beginPath(); g.moveTo(px - (nx / nl) * thick * 0.55, py - (ny / nl) * thick * 0.55); g.lineTo(px + (nx / nl) * thick * 0.55, py + (ny / nl) * thick * 0.55); g.stroke();
+  }
+  g.restore();
+}
+
+/** A soft two-note chime on arrival (needs a tap to unlock audio first). */
+const chime = (() => {
+  let ac = null;
+  return { unlock() { try { ac ??= new AudioContext(); ac.resume(); } catch { /* no audio */ } },
+    play() {
+      if (!ac || ac.state !== "running") return;
+      const t = ac.currentTime;
+      for (const [f, at] of [[1318.5, 0], [1760, 0.11]]) {
+        const o = ac.createOscillator(), v = ac.createGain();
+        o.frequency.value = f; o.type = "sine";
+        v.gain.setValueAtTime(0, t + at); v.gain.linearRampToValueAtTime(0.18, t + at + 0.015); v.gain.exponentialRampToValueAtTime(0.0001, t + at + 0.5);
+        o.connect(v).connect(ac.destination); o.start(t + at); o.stop(t + at + 0.55);
+      }
+    } };
+})();
+
+const room = (params.get("room") ?? "").toUpperCase();
+if (!ROOM.test(room)) landing();
+else if (params.has("present")) presenter(room);
+else player(room);
+
+// ---------- Landing ----------
+function landing(message = "") {
+  $("landing").hidden = false;
+  if (message) toast(message, 6000);
+  $("create").onclick = async () => {
+    $("create").disabled = true; $("create").textContent = "Creating a room…";
+    try {
+      const key = await presenterKey();
+      // Only the presenter's browser holds the signing key; the audience link carries just the room code.
+      store.set(`pass-the-panda:key:${key.room}`, key.jwk);
+      location.search = `?room=${key.room}&present`;
+    } catch {
+      $("create").disabled = false; $("create").textContent = "Create a room and present";
+      toast("This browser cannot create signing keys. Open the page over HTTPS (or localhost).", 6000);
+    }
+  };
+  $("join-form").onsubmit = (e) => {
+    e.preventDefault();
+    const code = $("join-code").value.toUpperCase().replace(/[^A-Z2-9]/g, "");
+    if (ROOM.test(code)) location.search = `?room=${code}`;
+    else toast("Room codes have 8 letters and digits, e.g. K7QPX2MD.");
+  };
+}
+
+// ---------- Participant ----------
+function player(room) {
+  $("player").hidden = false;
+  document.title = `Pass the Panda · ${room}`;
+  const t = topics(room), idKey = `pass-the-panda:id:${room}`, prefKey = "pass-the-panda:prefs";
+  let id = store.get(idKey);
+  if (!id) { id = crypto.getRandomValues(new Uint32Array(3)).reduce((s, n) => s + n.toString(36), "").slice(0, 16).padEnd(8, "0"); store.set(idKey, id); }
+  const prefs = { sound: true, ...store.get(prefKey) };
+  const verify = verifier(room);
+  let chain = Promise.resolve(), netStatus = "connecting", started = false, centered = true;
+  const net = new MqttClient({
+    prefix: "ppp",
+    onMessage: (_topic, envelope) => { chain = chain.then(() => verify(envelope)).then((data) => data && session.receive(data)); },
+    onStatus: (status) => { netStatus = status; $("p-dot").classList.toggle("live", status === "live"); $("p-net").textContent = { live: "Live", connecting: "Connecting", reconnecting: "Reconnecting…", closed: "Offline" }[status]; },
+    onLive: () => session.hello(),
+  });
+  const session = new PandaSession({ id, send: (data) => net.publish(t.up, data), onChange: (type) => onPresenter(type) });
+  session.os = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios" : /Android/.test(navigator.userAgent) ? "android" : "other";
+  session.seat = store.get(`pass-the-panda:seat:${room}`); // lets a presenter that lost its state hand the same tile back
+  const sensor = new TiltSensor({ onNoSensor: () => { if (session.mode === "tilt") { start("touch"); toast("No tilt readings from this browser, so drag the panda with your finger instead.", 5000); } } });
+
+  function onPresenter(type) {
+    if (type === "seat" && session.seat !== null) store.set(`pass-the-panda:seat:${room}`, session.seat);
+    if (type === "arrive") {
+      navigator.vibrate?.([70, 50, 140]);
+      if (prefs.sound) chime.play();
+      roll = 0;
+    }
+    if (type === "passed") navigator.vibrate?.(25);
+    if (type === "bounce") navigator.vibrate?.([20, 30, 20]);
+  }
+
+  // ---------- Board canvas ----------
+  const wrap = $("board-wrap"), board = $("board"), g = board.getContext("2d");
+  let W = 1, H = 1, dpr = 1, colors = {}, roll = 0, keys = { x: 0, y: 0 };
+  const readColors = () => { colors = Object.fromEntries(["--tile", "--tile-edge", "--tile-ink", "--cinnabar", "--jade", "--gold", "--muted", "--line", "--card", "--ink", "--bg-2"].map((n) => [n.slice(2), css(n)])); };
+  readColors();
+  onTheme = readColors;
+  new ResizeObserver(() => {
+    const r = board.getBoundingClientRect();
+    dpr = Math.min(devicePixelRatio || 1, 3); W = r.width; H = r.height;
+    board.width = Math.round(W * dpr); board.height = Math.round(H * dpr);
+  }).observe(board);
+
+  /** Own tile in the middle; neighbours peek in from each side (a margin of `m`). */
+  const geometry = () => {
+    const m = Math.round(Math.min(W, H) * 0.13), gap = Math.max(4, m * 0.14);
+    return { m, gap, x: m, y: m, w: W - 2 * m, h: H - 2 * m };
+  };
+  const neighbour = (d) => {
+    if (session.seat === null) return { idx: -1, code: CELL.EMPTY, busy: null };
+    const idx = NEIGHBOURS[session.seat][d], code = idx < 0 ? CELL.EMPTY : session.grid[idx] ?? CELL.EMPTY;
+    const busy = session.pandas.find((p) => p[0] === idx && idx !== session.seat) ?? null;
+    return { idx, code, busy };
+  };
+
+  function draw(now) {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const geo = geometry(), { m, gap } = geo, play = session.phase === "play";
+    const hint = session.holding && play ? session.hint() : null;
+    // Neighbour peeks (and diagonal corners), or bamboo fences where nobody is.
+    for (const d of Object.keys(DIRS)) {
+      const n = neighbour(d), [sx, sy] = SCREEN[d];
+      const r = sx ? { x: sx < 0 ? -m : W - m + gap, y: geo.y, w: m * 2 - gap, h: geo.h } : { x: geo.x, y: sy < 0 ? -m : H - m + gap, w: geo.w, h: m * 2 - gap };
+      const present = n.code === CELL.NEW || n.code === CELL.VISITED, away = n.code === CELL.AWAY;
+      if (!present && !away) {
+        const edge = { N: [geo.x, geo.y - gap / 2, geo.x + geo.w, geo.y - gap / 2], S: [geo.x, geo.y + geo.h + gap / 2, geo.x + geo.w, geo.y + geo.h + gap / 2], W: [geo.x - gap / 2, geo.y, geo.x - gap / 2, geo.y + geo.h], E: [geo.x + geo.w + gap / 2, geo.y, geo.x + geo.w + gap / 2, geo.y + geo.h] }[d];
+        drawFence(g, edge[0], edge[1], edge[2], edge[3], Math.max(6, m * 0.22));
+        continue;
+      }
+      drawTile(g, r.x, r.y, r.w, r.h, { face: colors.tile, edge: colors["tile-edge"], alpha: away ? 0.35 : 1, depth: 0.04 });
+      const cx = sx < 0 ? m / 2 - gap / 2 : sx > 0 ? W - m / 2 + gap / 2 : W / 2, cy = sy < 0 ? m / 2 - gap / 2 : sy > 0 ? H - m / 2 + gap / 2 : H / 2;
+      if (n.busy) drawPanda(g, cx, cy, m * 0.3, 0, pandaColor(n.busy[2]));
+      else {
+        g.fillStyle = away ? colors["tile-ink"] : n.code === CELL.VISITED ? colors["tile-edge"] : colors.cinnabar; g.globalAlpha = away ? 0.45 : 0.85;
+        g.font = `700 ${Math.round(m * (away ? 0.26 : 0.42))}px Bricolage Grotesque, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(away ? "away" : n.code === CELL.VISITED ? "✓" : "●", cx, cy);
+        g.globalAlpha = 1;
+      }
+      if (hint === d && !n.busy) {
+        // Beckoning chevrons on the neighbour the panda should go to.
+        const pulse = 0.55 + 0.45 * Math.sin(now / 160);
+        g.strokeStyle = colors.cinnabar; g.lineWidth = Math.max(3, m * 0.09); g.globalAlpha = pulse;
+        roundRect(g, r.x + 1.5, r.y + 1.5, r.w - 3, r.h - 3, Math.min(r.w, r.h) * 0.14); g.stroke();
+        g.globalAlpha = 1;
+      }
+    }
+    // Own tile.
+    drawTile(g, geo.x, geo.y, geo.w, geo.h, { face: colors.tile, edge: colors["tile-edge"], depth: 0.03 });
+    g.save(); roundRect(g, geo.x, geo.y, geo.w, geo.h * 0.97, Math.min(geo.w, geo.h) * 0.06); g.clip();
+    // Engraved coordinates at the foot of the tile, like a mahjong tile's index.
+    g.fillStyle = colors["tile-ink"]; g.globalAlpha = 0.16; g.textAlign = "center"; g.textBaseline = "alphabetic";
+    g.font = `400 ${Math.round(geo.w * 0.1)}px Young Serif, serif`;
+    if (session.seat !== null) g.fillText(`(${label(session.seat)})`, W / 2, geo.y + geo.h * 0.92);
+    g.globalAlpha = 1;
+    const tile = { x: geo.x, y: geo.y, w: geo.w, h: geo.h * 0.97 };
+    const pr = Math.min(tile.w, tile.h) * session.ball.r * 1.25;
+    if (hint) {
+      // A big arrow from the panda towards the edge to tilt to.
+      const [sx, sy] = SCREEN[hint], bx = tile.x + session.ball.x * tile.w, by = tile.y + session.ball.y * tile.h;
+      const ex = sx ? (sx > 0 ? tile.x + tile.w - pr * 0.6 : tile.x + pr * 0.6) : bx, ey = sy ? (sy > 0 ? tile.y + tile.h - pr * 0.6 : tile.y + pr * 0.6) : by;
+      const sh = (now / 18) % 28;
+      g.strokeStyle = colors.cinnabar; g.lineWidth = Math.max(4, pr * 0.28); g.lineCap = "round"; g.setLineDash([2, 26]); g.lineDashOffset = -sh;
+      g.beginPath(); g.moveTo(bx, by); g.lineTo(ex, ey); g.stroke(); g.setLineDash([]);
+      g.fillStyle = colors.cinnabar; g.beginPath();
+      const a = Math.atan2(ey - by, ex - bx), s = pr * 0.75;
+      g.moveTo(ex + Math.cos(a) * s * 0.4, ey + Math.sin(a) * s * 0.4); g.lineTo(ex + Math.cos(a + 2.5) * s, ey + Math.sin(a + 2.5) * s); g.lineTo(ex + Math.cos(a - 2.5) * s, ey + Math.sin(a - 2.5) * s); g.fill();
+    }
+    g.restore();
+    // Countdown ring around the tile while it is your turn.
+    if (session.holding && play) {
+      const left = clamp(1 - (performance.now() - session.holding.since) / session.holding.limit, 0, 1);
+      g.strokeStyle = left < 0.35 ? colors.cinnabar : colors.gold; g.lineWidth = Math.max(4, m * 0.08); g.lineCap = "round";
+      const path = new Path2D(); path.roundRect(geo.x - gap * 0.2, geo.y - gap * 0.2, geo.w + gap * 0.4, geo.h + gap * 0.4, Math.min(geo.w, geo.h) * 0.08);
+      const per = 2 * (geo.w + geo.h);
+      g.setLineDash([per * left, per]); g.stroke(path); g.setLineDash([]);
+    }
+    // The panda (real, practice, or rolling out of the tile).
+    const showBall = session.holding || session.passing || session.phase === "lobby";
+    if (showBall) {
+      const bx = tile.x + session.ball.x * tile.w, by = tile.y + session.ball.y * tile.h;
+      const p = session.holding?.p ?? session.passing?.p;
+      drawPanda(g, bx, by, pr, roll, p == null ? colors.muted : pandaColor(p), session.holding || session.passing ? 1 : 0.55);
+    } else if (session.ready) {
+      g.strokeStyle = colors.muted; g.globalAlpha = 0.35; g.setLineDash([5, 7]); g.lineWidth = 2;
+      g.beginPath(); g.arc(W / 2, H / 2, pr, 0, 7); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    }
+  }
+
+  function drawMini() {
+    const c = $("mini"), mg = c.getContext("2d"), S = c.width;
+    mg.clearRect(0, 0, S, S);
+    if (session.seat === null) return;
+    const { x: x0, y: y0 } = SPIRAL[session.seat], R = 3, cw = S / (2 * R + 1), ch = cw;
+    const busy = new Map(session.pandas.map((p) => [p[0], p]));
+    for (let dx = -R; dx <= R; dx++) for (let dy = -R; dy <= R; dy++) {
+      const idx = indexOf(x0 + dx, y0 + dy), code = idx < 0 ? 0 : session.grid[idx] ?? 0;
+      if (!code) continue;
+      const px = (dx + R) * cw, py = (R - dy) * ch;
+      mg.fillStyle = code === CELL.AWAY ? colors.line : code === CELL.VISITED ? colors.jade : colors.tile;
+      mg.globalAlpha = code === CELL.VISITED ? 0.55 : 1;
+      roundRect(mg, px + 2, py + 2, cw - 4, ch - 4, 4); mg.fill(); mg.globalAlpha = 1;
+      if (idx === session.seat) { mg.strokeStyle = colors.cinnabar; mg.lineWidth = 3; mg.stroke(); }
+      if (busy.has(idx)) drawPanda(mg, px + cw / 2, py + ch / 2, cw * 0.3, 0, pandaColor(busy.get(idx)[2]));
+    }
+    if (session.holding) {
+      const path = route(session.grid, session.seat, session.busy());
+      if (path) {
+        mg.strokeStyle = colors.cinnabar; mg.lineWidth = 3; mg.setLineDash([4, 4]); mg.beginPath();
+        for (const [i, idx] of path.entries()) { const { x, y } = SPIRAL[idx], px = (x - x0 + R + 0.5) * cw, py = (R - (y - y0) + 0.5) * ch; i ? mg.lineTo(px, py) : mg.moveTo(px, py); }
+        mg.stroke(); mg.setLineDash([]);
+      }
+    }
+  }
+
+  /** The nearest panda by grid distance: [panda, dx, dy, steps]. */
+  function nearest() {
+    if (session.seat === null) return null;
+    const me = SPIRAL[session.seat];
+    let best = null;
+    for (const p of session.pandas) {
+      const { x, y } = SPIRAL[p[0]], steps = Math.abs(x - me.x) + Math.abs(y - me.y);
+      if (!best || steps < best[3]) best = [p, x - me.x, y - me.y, steps];
+    }
+    return best;
+  }
+
+  let bannerKey = "";
+  function banner(now) {
+    const play = session.phase === "play", d = session.holding && play ? session.hint() : null, near = nearest();
+    let icon = "bi-hourglass-split", title, sub = "", cls = "", count = "";
+    if (!started) [icon, title, sub, cls] = session.holding ? ["bi-exclamation-circle-fill", "A panda is here!", "Tap Start below, then tilt to pass it on", "turn"] : ["bi-phone-flip", "Pass the Panda", session.ready ? `Your tile is (${label(session.seat)}). Tap Start below.` : "Joining the room…", ""];
+    else if (session.waiting) [title, sub] = ["The grid is full", "Stay here: you will get the next free tile"];
+    else if (!session.ready) [title, sub] = ["Finding your tile", "Connecting to the presenter"];
+    else if (session.phase === "lobby") [icon, title, sub] = ["bi-controller", "Practice rolling the panda", "Tilt gently. The presenter starts the relay soon."];
+    else if (session.phase === "pause") [icon, title, sub] = ["bi-pause-circle", "Paused", "Hold on: the presenter paused the relay"];
+    else if (session.phase === "finale") [icon, title, sub, cls] = ["bi-stars", "Look up at the big screen!", `You held a panda ${session.turns}× and passed it on ${session.passes}×`, "good"];
+    else if (session.passing) [icon, title, sub] = [ARROWS[session.passing.d], `Rolling ${DIR_NAMES[session.passing.d]}…`, "Handing over to your neighbour"];
+    else if (session.holding) {
+      const left = Math.max(0, session.holding.limit - (now - session.holding.since));
+      [icon, title, sub, cls, count] = [d ? ARROWS[d] : "bi-arrows-move", d ? `Your turn! Tilt ${DIR_NAMES[d]}` : "Your turn! Tilt to pass", d ? `Roll ${NAMES[session.holding.p]} off the ${DIR_NAMES[d]} edge` : "Find an open edge (not a bamboo fence)", "turn", `${Math.ceil(left / 1000)}`];
+    } else if (session.lastPass && now - session.lastPass.at < 2500) [icon, title, sub, cls] = ["bi-check-circle-fill", `Passed ${DIR_NAMES[session.lastPass.d]}. Nice!`, "Watch for the next panda", "good"];
+    else if (near) {
+      const [p, dx, dy, steps] = near, had = session.turns > 0;
+      [icon, title, sub, cls] = [had ? "bi-check-circle" : "bi-binoculars", had ? "You've had a turn" : steps <= 2 ? "Get ready: panda nearby!" : "Waiting for a panda", `${NAMES[p[2]]} is ${steps} tile${steps === 1 ? "" : "s"} ${compass(dx, dy)}`, had ? "good" : ""];
+    } else [title, sub] = ["Waiting for the relay", ""];
+    const key = [icon, title, sub, cls, count].join("|");
+    if (key === bannerKey) return;
+    bannerKey = key;
+    const b = $("p-banner");
+    b.className = `banner ${cls}`;
+    b.querySelector("i").className = `bi ${icon}`;
+    b.querySelector("strong").textContent = title; b.querySelector("span").textContent = sub;
+    $("p-count").textContent = count;
+    wrap.classList.toggle("turn", cls === "turn");
+    $("p-coord").textContent = session.seat === null ? "·" : `(${label(session.seat)})`;
+  }
+
+  function stats() {
+    const left = session.endsAt ? Math.max(0, session.endsAt - performance.now()) : 0;
+    const rows = [
+      [`<b>${session.done}</b> of <b>${session.live}</b> phones visited`],
+      [session.phase === "play" || session.phase === "pause" ? `<b>${clockText(left)}</b> left · ${session.pandas.length} panda${session.pandas.length === 1 ? "" : "s"}` : session.phase === "lobby" ? `${session.live} phone${session.live === 1 ? "" : "s"} on the grid` : "Round over"],
+      [`You: <b>${session.turns}</b> turn${session.turns === 1 ? "" : "s"}, <b>${session.passes}</b> pass${session.passes === 1 ? "" : "es"}`],
+    ];
+    const el = $("stats");
+    el.replaceChildren(...rows.map(([html]) => Object.assign(document.createElement("div"), { innerHTML: html })));
+    const bar = Object.assign(document.createElement("progress"), { max: Math.max(1, session.live), value: session.done });
+    el.append(bar);
+  }
+
+  function diagnostics() {
+    const d = sensor.diagnostics(), sign = (v) => `${v >= 0 ? "+" : "−"}${Math.abs(Math.round(v))}°`;
+    $("p-diag").textContent = [
+      session.mode === "tilt" ? `tilt ${d.hz.toFixed(0)} Hz · x ${sign(sensor.tilt.x)} y ${sign(sensor.tilt.y)}${d.ageMs > 1500 ? " · sensor quiet" : ""}` : "finger mode",
+      `relay ${netStatus}`, `sent ${net.sent}`, session.seat === null ? "no tile" : `tile ${session.seat}`, `room ${room}`,
+    ].join(" · ");
+  }
+
+  // ---------- Input ----------
+  function start(mode) {
+    started = true; session.mode = mode; session.trace = $("trace").checked;
+    $("setup").hidden = true; $("playing").hidden = false;
+    $("recenter").hidden = mode !== "tilt";
+    $("mode").replaceChildren(Object.assign(document.createElement("i"), { className: `bi ${mode === "tilt" ? "bi-hand-index" : "bi-phone-flip"}` }), mode === "tilt" ? "Finger" : "Tilt");
+    if (mode === "tilt") sensor.start(); else sensor.stop();
+    centered = mode !== "tilt"; // tilt starts by nudging people to Recenter in a comfortable pose
+    $("recenter").classList.toggle("nudge", !centered);
+    session.hello(); // tells the presenter the input mode and research consent
+  }
+  async function useTilt() {
+    chime.unlock();
+    const result = await requestMotion(); // must start inside this tap for iPhone Safari
+    if (result === "granted") return start("tilt");
+    start("touch");
+    toast({ denied: "Motion access was not allowed. Drag the panda with your finger, or allow Motion & Orientation and reload.", insecure: "Tilt needs HTTPS. Drag the panda with your finger instead.", unsupported: "This browser has no motion sensors. Drag the panda with your finger instead." }[result], 6000);
+  }
+  $("start").onclick = useTilt;
+  $("mode").onclick = () => (session.mode === "tilt" ? start("touch") : useTilt());
+  $("recenter").onclick = () => { sensor.recenter(); centered = true; $("recenter").classList.remove("nudge"); };
+  const soundLabel = () => $("sound").replaceChildren(Object.assign(document.createElement("i"), { className: `bi ${prefs.sound ? "bi-bell" : "bi-bell-slash"}` }), prefs.sound ? "Sound on" : "Sound off");
+  $("sound").onclick = () => { prefs.sound = !prefs.sound; store.set(prefKey, prefs); chime.unlock(); soundLabel(); };
+  soundLabel();
+  // Finger mode: drag the panda; flick it over an edge, or tap a neighbour to roll it there.
+  const toTile = (e) => { const r = board.getBoundingClientRect(), geo = geometry(); return { x: (e.clientX - r.left - geo.x) / geo.w, y: (e.clientY - r.top - geo.y) / (geo.h * 0.97) }; };
+  let pointer = null;
+  board.addEventListener("pointerdown", (e) => {
+    if (session.mode !== "touch" || (!session.holding && session.phase !== "lobby")) return;
+    const p = toTile(e), b = session.ball;
+    if (p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) {
+      const d = p.x < 0 ? "W" : p.x > 1 ? "E" : p.y < 0 ? "N" : "S", [sx, sy] = SCREEN[d];
+      Object.assign(b, { vx: sx * 2.2, vy: sy * 2.2 });
+      return;
+    }
+    pointer = e.pointerId; board.setPointerCapture?.(e.pointerId); b.grab = p;
+  });
+  board.addEventListener("pointermove", (e) => { if (e.pointerId === pointer && session.ball.grab) session.ball.grab = toTile(e); });
+  for (const name of ["pointerup", "pointercancel"]) board.addEventListener(name, (e) => { if (e.pointerId === pointer) { pointer = null; session.ball.grab = null; } });
+  // Keyboard (desktop testing and accessibility): arrows tilt 15°.
+  const KEY = { ArrowLeft: ["x", -15], ArrowRight: ["x", 15], ArrowUp: ["y", -15], ArrowDown: ["y", 15] };
+  addEventListener("keydown", (e) => { if (KEY[e.key] && started) { keys[KEY[e.key][0]] = KEY[e.key][1]; e.preventDefault(); } });
+  addEventListener("keyup", (e) => { if (KEY[e.key]) keys[KEY[e.key][0]] = 0; });
+  addEventListener("pagehide", () => session.msg("bye"));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) session.hello(); });
+
+  let last = performance.now(), slow = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const tilt = keys.x || keys.y ? keys : session.mode === "tilt" ? sensor.tilt : { x: 0, y: 0 };
+    const { ax, ay } = tiltToAccel(tilt);
+    const bx = session.ball.x;
+    if (started) session.step(dt, ax, ay);
+    roll += ((session.ball.x - bx) / session.ball.r) * 0.9;
+    session.flush();
+    draw(now); banner(now);
+    if (now - slow > 300) { slow = now; drawMini(); stats(); diagnostics(); }
+  }
+  requestAnimationFrame(frame);
+  net.subscribe(t.all); net.subscribe(t.client(id)); net.connect();
+}
+
+// ---------- Presenter ----------
+async function presenter(room) {
+  const jwk = store.get(`pass-the-panda:key:${room}`);
+  const key = jwk ? await presenterKey(jwk).catch(() => null) : null;
+  if (!key || key.room !== room) return landing(`This browser does not hold the presenter key for room ${room}. Create a new room, or open the presenter link in the browser that created it.`);
+  $("presenter").hidden = false;
+  document.title = `Pass the Panda · ${room} · presenter`;
+  const t = topics(room), joinURL = `${location.origin}${location.pathname}?room=${room}`;
+  /** @type {{bus:LocalBus, client:any, people:any[], timer:any}|null} */ let sim = null;
+  const deliver = async (to, data) => {
+    const envelope = await key.sign(data), topic = to === "all" ? t.all : t.client(to);
+    net.publish(topic, envelope);
+    sim?.client.publish(topic, envelope);
+  };
+  const ui = { qr: params.get("qr") !== "0", len: Number(params.get("len")) || 120000 };
+  const game = new PandaRoom({ send: deliver, roundMs: ui.len });
+  const stateKey = `pass-the-panda:state:${room}`;
+  try { const saved = localStorage.getItem(stateKey); if (saved) game.restore(saved); } catch { /* fresh room */ }
+  ui.len = game.roundMs;
+  let netStatus = "connecting";
+  const net = new MqttClient({
+    prefix: "pph", maxBytes: 4000,
+    onMessage: (_topic, msg) => game.handle(msg),
+    onStatus: (status) => { netStatus = status; $("h-dot").classList.toggle("live", status === "live"); $("h-net").textContent = { live: "Live", connecting: "Connecting", reconnecting: "Reconnecting…", closed: "Offline" }[status]; },
+    onLive: () => deliver("all", { t: "hi" }), // phones re-announce themselves after the presenter reconnects or reloads
+  });
+  net.subscribe(t.up); net.connect();
+  setInterval(() => game.tick(), 250);
+  let savedVersion = game.version, warned = false;
+  setInterval(() => {
+    if (game.version === savedVersion) return;
+    savedVersion = game.version;
+    try { localStorage.setItem(stateKey, game.serialize()); } catch { if (!warned) { warned = true; toast("Browser storage is full: a reload will lose this round's routes.", 5000); } }
+  }, 3000);
+
+  // QR, link and bookmarkable view state
+  $("room-code").textContent = room; $("join-url").textContent = joinURL.replace(/^https?:\/\//, "");
+  $("qr").src = `https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=0&data=${encodeURIComponent(joinURL)}`;
+  $("qr").onerror = () => { $("qr").hidden = true; };
+  $("copy").onclick = async () => { try { await navigator.clipboard.writeText(joinURL); toast("Join link copied"); } catch { toast(joinURL, 8000); } };
+  const applyUI = () => {
+    $("qr-panel").hidden = !ui.qr; $("pin").classList.toggle("on", ui.qr); $("length").value = String(ui.len);
+    const url = new URL(location.href);
+    url.searchParams.set("qr", ui.qr ? "1" : "0"); url.searchParams.set("len", String(ui.len)); url.searchParams.delete("sim");
+    history.replaceState(null, "", url);
+  };
+  $("pin").onclick = () => { ui.qr = !ui.qr; applyUI(); };
+  $("length").onchange = () => { ui.len = game.roundMs = Number($("length").value); applyUI(); };
+  $("fullscreen").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
+
+  // Controls
+  const phaseButton = () => {
+    const label = { lobby: ["play-fill", "Start"], play: ["pause-fill", "Pause"], pause: ["play-fill", "Resume"], finale: ["arrow-repeat", "Play again"] }[game.phase];
+    $("play").innerHTML = `<i class="bi bi-${label[0]}"></i> ${label[1]}`;
+    $("finale").disabled = game.phase === "lobby" || game.phase === "finale";
+    $("add-panda").disabled = game.phase !== "play" && game.phase !== "pause";
+  };
+  $("play").onclick = () => {
+    if (game.phase === "play") game.pause();
+    else {
+      if (!game.counts().live) return toast("Nobody has joined yet. Share the QR code, or add virtual phones from Simulate.");
+      game.start(); replay = null;
+    }
+    phaseButton();
+  };
+  $("finale").onclick = () => { game.finish("presenter"); phaseButton(); };
+  $("add-panda").onclick = () => { const n = game.pandas.length; game.spawn(1); toast(game.pandas.length > n ? `${NAMES[game.pandas.at(-1).p]} joins the relay.` : "No free phone for another panda."); };
+  /** Two-step confirm without blocking dialogs. */
+  const confirmTwice = (button, label, action) => {
+    let armed = 0;
+    button.onclick = () => {
+      if (Date.now() - armed < 3000) { action(); armed = 0; button.lastChild.textContent = ` ${label}`; return; }
+      armed = Date.now(); button.lastChild.textContent = " Click again to confirm";
+      setTimeout(() => { button.lastChild.textContent = ` ${label}`; }, 3000);
+    };
+  };
+  confirmTwice($("reset"), "New round", () => { game.reset(); replay = null; phaseButton(); toast("New round. Everyone keeps their tile."); });
+  confirmTwice($("new-room"), "New room", async () => { const next = await presenterKey(); store.set(`pass-the-panda:key:${next.room}`, next.jwk); location.search = `?room=${next.room}&present`; });
+  phaseButton(); applyUI();
+
+  // Exports
+  const download = (blob, name) => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+  const svgText = () => artworkSVG(game, { width: 2560, height: 1440, bg: css("--bg"), tile: css("--tile"), ink: css("--ink"), muted: css("--muted") });
+  const hasRoutes = () => game.pandas.some((p) => p.path.length > 1) || (toast("No hand-offs yet."), false);
+  $("svg").onclick = () => hasRoutes() && download(new Blob([svgText()], { type: "image/svg+xml" }), `pass-the-panda-${room}.svg`);
+  $("png").onclick = () => {
+    if (!hasRoutes()) return;
+    const image = new Image();
+    image.onload = () => {
+      const c = Object.assign(document.createElement("canvas"), { width: 2560, height: 1440 });
+      c.getContext("2d").drawImage(image, 0, 0);
+      c.toBlob((blob) => download(blob, `pass-the-panda-${room}.png`), "image/png");
+    };
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText())}`;
+  };
+  $("journey").onclick = () => download(new Blob([JSON.stringify(journey(game), null, 1)], { type: "application/json" }), `pass-the-panda-${room}-journey.json`);
+  $("jsonl").onclick = () => {
+    const text = eventsJSONL(game);
+    if (!text) return toast("No transfer events yet.");
+    download(new Blob([text + "\n"], { type: "application/x-ndjson" }), `pass-the-panda-${room}-events.jsonl`);
+    toast(`${game.events.length} anonymous transfer events, ${game.traces.length} opt-in roll traces.`);
+  };
+  for (const b of document.querySelectorAll("details.menu .items .btn")) b.addEventListener("click", () => { b.closest("details").open = false; });
+
+  // Simulation: virtual phones on an in-memory bus, running the real phone protocol and signature checks.
+  for (const b of document.querySelectorAll("[data-sim]")) b.onclick = () => {
+    sim ??= (() => {
+      const bus = new LocalBus({ loss: 0.02, delay: 40 });
+      const client = bus.client({ onMessage: (_topic, msg) => game.handle(msg) });
+      client.subscribe(t.up); client.connect();
+      const people = [];
+      return { bus, client, people, timer: setInterval(() => people.forEach((p) => p.step(100)), 100) };
+    })();
+    const verify = verifier(room), n = Number(b.dataset.sim);
+    for (const plan of simulatedCrowd(n, { seed: Date.now() % 1e6, chaos: $("chaos").checked })) sim.people.push(virtualPhone({ bus: sim.bus, room, verify, plan }));
+    toast(`${n} virtual phones joining.${game.phase === "lobby" ? " Press Start when they're on the grid." : ""}`, 5000);
+  };
+  $("sim-stop").onclick = () => {
+    // Close the presenter's end of the in-memory bus too, so messages still in flight cannot re-join.
+    if (sim) { clearInterval(sim.timer); sim.people.forEach((p) => p.stop()); sim.client.close(); }
+    sim = null;
+    const freed = game.release((id) => VIRTUAL_ID.test(id));
+    toast(freed ? `Removed ${freed} virtual phones.${game.phase === "lobby" ? " Real phones moved back to the centre." : " Their pandas are being rescued."}` : "No virtual phones to remove.");
+  };
+
+  // ---------- Stage ----------
+  const stage = $("stage"), ctx = stage.getContext("2d");
+  const AGE = 30000; // routes fade from hot to cool over 30 s of play
+  $("ramp").style.background = `linear-gradient(90deg, ${Array.from({ length: 6 }, (_, i) => ageColor(i / 5)).join(", ")})`;
+  let W = 1, H = 1, top = 0, dpr = 1, colors = {}, board = null, boardKey = "", segs = [], segVersion = -1, plans = new Map(), hover = -1, selected = -1, replay = null, lastPhase = game.phase;
+  const pos = new Map();
+  new ResizeObserver(() => {
+    const r = stage.parentElement.getBoundingClientRect();
+    dpr = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height;
+    stage.width = Math.round(W * dpr); stage.height = Math.round(H * dpr); boardKey = "";
+  }).observe(stage.parentElement);
+  const readColors = () => { colors = Object.fromEntries(["--tile", "--tile-edge", "--tile-ink", "--cinnabar", "--jade", "--gold", "--muted", "--line", "--ink", "--bg"].map((n) => [n.slice(2), css(n)])); };
+  readColors();
+  onTheme = readColors;
+
+  const seated = () => game.seats.filter((s) => s?.cid);
+  function layout() {
+    const cells = [...seated(), ...game.pandas.flatMap((p) => p.path)];
+    const xs = cells.map((c) => c.x), ys = cells.map((c) => c.y);
+    top = game.phase === "finale" ? H * 0.2 : 0; // room for the finale's title card
+    const k = cells.length ? `${Math.min(...xs)},${Math.max(...xs)},${Math.min(...ys)},${Math.max(...ys)},${W},${H},${top}` : `${W},${H},${top}`;
+    if (k !== boardKey) { boardKey = k; board = fitBoard(cells.length ? cells : [{ x: 0, y: 0 }], W, H - top, Math.min(W, H) * 0.05); }
+    return board;
+  }
+  const tileAt = (px, py) => {
+    const b = layout();
+    return seated().find((s) => Math.abs(px - b.cx(s.x)) < b.cw * 0.45 && Math.abs(py - top - b.cy(s.y)) < b.ch * 0.45)?.idx ?? -1;
+  };
+  const point = (b, c, p) => [b.cx(c.x) + lane(p) * b.cw, b.cy(c.y) + lane(p) * b.ch];
+
+  /** Where a panda is at play-time `clock` along its recorded path (for replays). */
+  function alongPath(panda, clock) {
+    const path = panda.path;
+    let i = 0;
+    while (i + 1 < path.length && path[i + 1].t <= clock) i++;
+    const f = i ? clamp((clock - path[i].t) / 500, 0, 1) : 1, a = path[Math.max(0, i - 1)], b = path[i];
+    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, visible: path[0].t <= clock };
+  }
+
+  let previous = performance.now();
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.1, (now - previous) / 1000);
+    previous = now;
+    if (game.phase === "finale" && lastPhase !== "finale") replay = { start: now, T: game.clock() };
+    lastPhase = game.phase;
+    const finale = game.phase === "finale", T = Math.max(1, game.clock());
+    const clock = replay ? replay.T * clamp((now - replay.start) / clamp(replay.T / 6, 6000, 18000), 0, 1) : game.clock();
+    if (replay && clock >= replay.T && now - replay.start > 6500) replay = null;
+    const b = layout(), wall = Date.now();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.translate(0, top);
+    if (game.version !== segVersion) { segVersion = game.version; segs = segments(game); }
+
+    // Tiles
+    const tw = b.cw * 0.84, th = b.ch * 0.84;
+    for (const s of seated()) {
+      const st = game.status(s, wall), x = b.cx(s.x) - tw / 2, y = b.cy(s.y) - th / 2;
+      drawTile(ctx, x, y, tw, th, { face: colors.tile, edge: colors["tile-edge"], alpha: finale ? 0.16 : st === "live" ? 1 : st === "away" ? 0.4 : 0.14 });
+      if (finale || st !== "live") continue;
+      const m = Math.max(2.5, tw * 0.09);
+      ctx.fillStyle = s.visits ? colors.jade : colors.cinnabar;
+      ctx.globalAlpha = s.visits ? 0.9 : 0.55 + 0.35 * Math.sin(now / 300 + s.idx);
+      ctx.beginPath(); ctx.arc(x + tw - m * 1.4, y + m * 1.4, m * 0.75, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+      if (b.cw > 44 && s.visits > 1) { ctx.fillStyle = colors["tile-ink"]; ctx.globalAlpha = 0.5; ctx.font = `600 ${Math.round(tw * 0.16)}px Bricolage Grotesque, sans-serif`; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillText(`${s.visits}×`, x + m, y + th - m * 1.4); ctx.globalAlpha = 1; }
+    }
+    // Hovered or selected neighbourhood
+    for (const idx of new Set([hover, selected])) {
+      if (idx < 0 || !game.seats[idx]) continue;
+      const { x, y } = SPIRAL[idx];
+      ctx.strokeStyle = colors.cinnabar; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+      roundRect(ctx, b.cx(x - 1) - b.cw / 2, b.cy(y + 1) - b.ch / 2, b.cw * 3, b.ch * 3, b.cw * 0.2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.lineWidth = 3; roundRect(ctx, b.cx(x) - tw / 2 - 3, b.cy(y) - th / 2 - 3, tw + 6, th + 6, tw * 0.16); ctx.stroke();
+    }
+    // Routes: hot = recent, cool = old. In the finale, colour runs through the whole round instead.
+    ctx.lineCap = ctx.lineJoin = "round";
+    for (const s of segs) {
+      if (s.t > clock) break;
+      const age = clock - s.t, f = finale ? 1 - s.t / T : age / AGE;
+      const [x0, y0] = point(b, s.a, s.p), [x1, y1] = point(b, s.b, s.p);
+      ctx.beginPath(); ctx.moveTo(x0, y0);
+      if (s.kind === "flight") ctx.quadraticCurveTo((x0 + x1) / 2, Math.min(y0, y1) - Math.hypot(x1 - x0, y1 - y0) * 0.35, x1, y1); else ctx.lineTo(x1, y1);
+      // Flights are jumps, not routes: keep them quiet so the walked routes carry the picture.
+      const flight = s.kind === "flight";
+      if (finale && !flight) { ctx.strokeStyle = ageColor(f, 0.25); ctx.lineWidth = b.cw * 0.34; ctx.stroke(); }
+      ctx.strokeStyle = ageColor(f, (finale ? 1 : 1 - 0.55 * clamp(f, 0, 1)) * (flight ? 0.45 : 1)); ctx.lineWidth = Math.max(flight ? 1.5 : 2, b.cw * (finale && !flight ? 0.11 : flight ? 0.05 : 0.08));
+      ctx.setLineDash(s.kind === "flight" ? [b.cw * 0.18, b.cw * 0.18] : []);
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    // Next steps: the dotted route each panda should take to reach the nearest phone still waiting.
+    if (!finale && game.phase !== "lobby") {
+      ctx.strokeStyle = colors.muted; ctx.lineWidth = Math.max(1.5, b.cw * 0.035); ctx.setLineDash([2, Math.max(4, b.cw * 0.12)]);
+      for (const [p, path] of plans) {
+        ctx.beginPath();
+        path.forEach((idx, i) => { const [x, y] = point(b, SPIRAL[idx], p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+    // Pandas, with a countdown ring around each holder's tile.
+    for (const panda of game.pandas) {
+      let target;
+      if (replay || finale) {
+        const at = alongPath(panda, clock);
+        if (!at.visible) continue;
+        target = { x: b.cx(at.x) + lane(panda.p) * b.cw, y: b.cy(at.y) + lane(panda.p) * b.ch };
+      } else {
+        const { x, y } = SPIRAL[panda.idx];
+        target = { x: b.cx(x) + ((panda.rx - 500) / 1000) * tw * 0.8, y: b.cy(y) + ((panda.ry - 500) / 1000) * th * 0.8 };
+        if (game.phase === "play") {
+          const seat = game.seats[panda.idx], f = clamp((wall - panda.since) / game.limitFor(seat), 0, 1);
+          ctx.strokeStyle = f > 0.65 ? colors.cinnabar : colors.gold; ctx.lineWidth = Math.max(2, b.cw * 0.05);
+          ctx.beginPath(); ctx.arc(b.cx(x), b.cy(y), Math.min(tw, th) * 0.5, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); ctx.stroke();
+        }
+      }
+      const p = pos.get(panda.p) ?? { ...target, angle: 0 };
+      const k = 1 - Math.exp(-dt * 9), nx = p.x + (target.x - p.x) * k;
+      p.angle += ((nx - p.x) / Math.max(4, b.cw * 0.24)) * 0.9; p.x = nx; p.y += (target.y - p.y) * k;
+      pos.set(panda.p, p);
+      const r = Math.max(5, Math.min(tw, th) * 0.24);
+      drawPanda(ctx, p.x, p.y, r, p.angle, pandaColor(panda.p));
+      if (b.cw > 34) {
+        ctx.fillStyle = finale ? colors.ink : colors["tile-ink"]; ctx.font = `700 ${Math.round(clamp(r * 0.8, 10, 18))}px Bricolage Grotesque, sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(NAMES[panda.p], p.x, p.y + r * 1.15);
+      }
+    }
+    if (now - (frame.last ?? 0) > 500) { frame.last = now; status(); }
+  }
+  requestAnimationFrame(frame);
+
+  let lastMessages = 0, lastAt = performance.now(), feedCount = -1;
+  const ms = (v) => (v == null ? "–" : v < 1000 ? `${Math.round(v)} ms` : `${(v / 1000).toFixed(1)} s`);
+  function status() {
+    const c = game.counts(), now = performance.now(), j = journey(game);
+    const rate = ((game.messages - lastMessages) * 1000) / (now - lastAt);
+    lastMessages = game.messages; lastAt = now;
+    const pill = (icon, label, value, title) => `<span class="pill" title="${title}"><i class="bi bi-${icon}"></i>${label} <b>${value}</b></span>`;
+    $("counts").innerHTML = [
+      pill("phone", "phones", c.live, "Phones heard from in the last 6 s"),
+      pill("moon", "away", c.away + c.gone, "Silent phones: their pandas are rescued; after 30 s their tile goes to the next person who joins"),
+      pill("arrow-left-right", "hand-offs", c.pass, "Successful tilt passes between neighbours"),
+      pill("alarm", "timeouts", c.timeout, "Pandas moved on because the holder took too long (15 s first turn, 7 s repeat)"),
+      pill("life-preserver", "rescues", c.rescue + c.flight, "Pandas moved off disconnected phones, or flown to unvisited phones with no live path"),
+      pill("hourglass-split", "median hold", ms(j.timing.holdMedianMs), "Median time from a panda's arrival to its next hand-off"),
+      pill("broadcast", "latency", ms(j.timing.latencyMedianMs), "Median time from a hand-off decision to the new phone confirming it"),
+      pill("activity", "msg/s", rate.toFixed(0), "Messages per second from phones (holders send ~8/s, others every 2 s)"),
+    ].join("");
+    $("empty-hint").hidden = c.seated > 0;
+    $("phase-label").textContent = { lobby: "Lobby", play: "Relay running", pause: "Paused", finale: "Finale" }[game.phase];
+    $("progress").max = Math.max(1, c.live); $("progress").value = c.visited;
+    $("progress-text").innerHTML = `<b>${c.visited}</b> / ${c.live} phones visited · ${game.pandas.length} panda${game.pandas.length === 1 ? "" : "s"}${game.phase === "play" || game.phase === "pause" ? ` · <b>${clockText(Math.max(0, game.roundMs - game.clock()))}</b> left` : ""}`;
+    $("finale-card").hidden = game.phase !== "finale";
+    if (game.phase === "finale") {
+      $("finale-title").textContent = { complete: "Every phone got the panda!", time: `Time! ${j.phones.visited} phones got the panda`, presenter: `${j.phones.visited} phones, one journey` }[game.endReason] ?? "The journey";
+      $("finale-sub").textContent = `${j.transfers.total} hand-offs · ${j.pandas} panda${j.pandas === 1 ? "" : "s"} · ${clockText(j.durationMs)} · median hand-off ${ms(j.timing.holdMedianMs)}`;
+    }
+    $("ramp-new").textContent = game.phase === "finale" ? "round start" : "just now";
+    $("ramp-old").textContent = game.phase === "finale" ? "round end" : "30 s ago";
+    $("ramp").style.transform = game.phase === "finale" ? "scaleX(-1)" : "";
+    // Planned next routes, for the dotted lines.
+    const grid = game.grid();
+    plans = new Map(game.phase === "play" ? game.pandas.map((p) => [p.p, route(grid, p.idx, game.busy(p)) ?? []]) : []);
+    if (game.events.length !== feedCount) {
+      feedCount = game.events.length;
+      const icons = { pass: "arrow-right-circle", timeout: "alarm", rescue: "life-preserver", flight: "airplane", spawn: "plus-circle" };
+      $("feed").replaceChildren(...game.events.slice(-8).reverse().map((e) => {
+        const li = Object.assign(document.createElement("li"), { className: e.kind, title: `${e.kind}${e.latency != null ? ` · confirmed in ${e.latency} ms` : ""}` });
+        li.append(Object.assign(document.createElement("i"), { className: `bi bi-${icons[e.kind]}` }),
+          Object.assign(document.createElement("span"), { textContent: e.kind === "spawn" ? `${NAMES[e.p]} appears at (${label(indexOf(...e.to))})` : `${NAMES[e.p]} → (${label(indexOf(...e.to))})` }),
+          Object.assign(document.createElement("span"), { textContent: e.kind === "spawn" ? clockText(e.t) : ms(e.holdMs) }));
+        return li;
+      }));
+    }
+    phaseButton();
+    if (hover >= 0 || selected >= 0) showTip(hover >= 0 ? hover : selected);
+  }
+
+  // Tooltips: hover or arrow keys show a tile's neighbourhood and timings.
+  function showTip(idx) {
+    const s = game.seats[idx], tip = $("tip");
+    if (!s?.cid) { tip.hidden = true; return; }
+    const st = game.status(s), panda = game.pandaAt(idx), b = layout();
+    const around = Object.keys(DIRS).map((d) => { const n = NEIGHBOURS[idx][d], ns = game.seats[n]; return `${d} ${!ns?.cid ? "fence" : game.status(ns) !== "live" ? "away" : ns.visits ? "✓" : "waiting"}`; }).join(" · ");
+    tip.replaceChildren(Object.assign(document.createElement("b"), { textContent: `(${label(idx)})` }),
+      ...[`${st}${s.mode ? ` · ${s.mode}` : ""}${s.history ? ` · new person ×${s.history}` : ""}`,
+        s.visits ? `visited ${s.visits}× · first at ${clockText(s.firstAt ?? 0)} · held ${ms(s.holdTotal)} in total` : "not visited yet",
+        panda ? `holding ${NAMES[panda.p]} for ${ms(Date.now() - panda.since)}` : "", `neighbours: ${around}`].filter(Boolean).map((text) => Object.assign(document.createElement("div"), { textContent: text })));
+    tip.hidden = false;
+    tip.style.left = `${clamp(b.cx(s.x) + b.cw / 2 + 8, 8, W - 270)}px`; tip.style.top = `${clamp(top + b.cy(s.y) - b.ch / 2, 8, H - 120)}px`;
+  }
+  stage.addEventListener("pointermove", (e) => {
+    const r = stage.getBoundingClientRect();
+    hover = tileAt(e.clientX - r.left, e.clientY - r.top);
+    if (hover >= 0) showTip(hover); else if (selected < 0) $("tip").hidden = true;
+  });
+  stage.addEventListener("pointerleave", () => { hover = -1; if (selected < 0) $("tip").hidden = true; });
+  stage.addEventListener("keydown", (e) => {
+    const step = { ArrowUp: "N", ArrowDown: "S", ArrowLeft: "W", ArrowRight: "E" }[e.key];
+    if (e.key === "Escape") { selected = -1; $("tip").hidden = true; return; }
+    if (!step) return;
+    e.preventDefault();
+    if (selected < 0 || !game.seats[selected]?.cid) selected = seated()[0]?.idx ?? -1;
+    else for (let i = 0, at = selected; i < 6; i++) { at = NEIGHBOURS[at][step]; if (at < 0) break; if (game.seats[at]?.cid) { selected = at; break; } }
+    if (selected >= 0) showTip(selected);
+  });
+  $("replay").onclick = () => {
+    if (!game.pandas.some((p) => p.path.length > 1)) return toast("Nothing to replay yet.");
+    replay = { start: performance.now(), T: Math.max(1, game.clock()) };
+  };
+
+  // Allow ?sim=30 for rehearsals straight from a bookmark.
+  if (params.get("sim")) setTimeout(() => document.querySelector(`[data-sim="${params.get("sim")}"]`)?.click(), 500);
+}
+</script>
+</body>
+</html>

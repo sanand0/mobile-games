@@ -1,5 +1,35 @@
 # Prompts
 
+## Pass the Panda, 26 Oct 2026
+
+<!--
+cd ~/code/mobile-games/
+claude --model opus --effort medium
+-->
+<!-- Source: https://chatgpt.com/c/6adac7a9-0544-83ec-9747-a30ea1c9e3dd -->
+
+Add pass-the-panda/, a collaborative tilt-controlled network game.
+
+As participants join, place them on a stable grid position, like with human pixels - except that we want this grid to grow from the center. The X and Y position have meaning. Show the full grid in the presenter view.
+
+Participants see their own phone's tile, neighbouring tiles, and an overview of their neighbourhood. When the panda enters their phone, they tilt to roll it toward an adjacent tile. On crossing the edge, the server transfers ownership to that neighbour, and the panda appears on the neighbour's screen. There should be a clear indicators to the person when the panda is on a their phone that they need to tilt to pass it.
+
+The objective is to guide the panda through all active phones after the game starts. Everyone should have a meaningful turn within a short round.
+
+Handle inactive participants, missing neighbours, disconnected phones, late joins, timeouts and rescue routes.
+
+The presenter sees all neighbourhoods, animated routes and paths (with segments color-coded by age for clarity), successful transfers, delays and progress.
+
+Create an attractive finale where completed routes form a shared artwork, with a replay and downloadable journey summary.
+
+Capture anonymous transfer events and timing data. Test with 3, 30 and 300 simulated clients. Prioritize smooth interactions, clear directions and reliable transfers.
+
+Re-use tilt calibration and any other mechanisms relevant. If any strong reusable mechanisms emerge (and IF they'll likely be used in future games), you may convert them into re-usable mechanisms across the existing games.
+
+See the other games and prompts.md for additional context. Update README.md, index.html and any relevant shared files.
+
+<!-- claude --resume 74483495-c0ee-43d6-902e-6bd582b1020d -->
+
 ## Home page and README, 23 Oct 2026
 
 <!--
@@ -21,6 +51,7 @@ Enable GitHub Pages that efficiently (i.e. quickly, lightweight containers, alig
 cd ~/code/mobile-games/
 claude --model opus --effort medium
 -->
+<!-- Source: https://chatgpt.com/c/6adac7a9-0544-83ec-9747-a30ea1c9e3dd -->
 
 Add voice-choir/ - a collaborative humming and harmony game.
 
@@ -80,6 +111,7 @@ I take back what I said. Play the note for 0.25s every time the note changes - n
 cd ~/code/mobile-games/
 claude --model opus --effort medium
 -->
+<!-- Source: https://chatgpt.com/c/6adac7a9-0544-83ec-9747-a30ea1c9e3dd -->
 
 Add **Human Pixels** at human-pixels.html - a collaborative handwriting game.
 

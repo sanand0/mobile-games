@@ -2,22 +2,11 @@
 // Tilt pen: the Air Ink interaction (tds-network-games/public/motion/air-ink) as a reusable module.
 // Tilt aims a smoothed cursor relative to a recentred pose; holding a button inks; releasing lifts.
 // Slow movement leaves thicker ink. A finger-drawing fallback covers missing or denied sensors.
+// Calibration and axis mapping live in shared/tilt.js so other tilt games use the same sensor layer.
+import { TiltSensor, requestMotion } from "./tilt.js";
 
+export { requestMotion };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const shortest = (a, b) => ((a - b + 540) % 360) - 180;
-
-/**
- * Requests iOS motion permission. Call synchronously inside a tap: Safari needs BOTH requests to start
- * in the same user gesture, before any await.
- * @returns {Promise<"granted"|"denied"|"unsupported"|"insecure">}
- */
-export function requestMotion() {
-  if (!globalThis.isSecureContext) return Promise.resolve("insecure");
-  if (!globalThis.DeviceOrientationEvent) return Promise.resolve("unsupported");
-  const asks = [globalThis.DeviceOrientationEvent, globalThis.DeviceMotionEvent]
-    .map((api) => (typeof api?.requestPermission === "function" ? api.requestPermission() : Promise.resolve("granted")));
-  return Promise.allSettled(asks).then((results) => (results.every((r) => r.status === "fulfilled" && r.value === "granted") ? "granted" : "denied"));
-}
 
 /**
  * Points are normalized: x, y in [0, 1] of the surface; r is the ink radius as a fraction of surface width.
@@ -32,10 +21,9 @@ export class TiltPen {
     Object.assign(this, { surface, hold, onDown, onPoint, onUp, onFrame, onNoSensor, rangeX, rangeY, canDraw });
     /** @type {"off"|"tilt"|"touch"} */ this.mode = "off";
     this.cursor = { x: 0.5, y: 0.5 }; this.target = { x: 0.5, y: 0.5 };
-    this.down = false; this.pointer = null; this.raw = null; this.origin = null; this.relative = { beta: 0, gamma: 0 };
+    this.down = false; this.pointer = null;
     this.width = 1; this.height = 1; this.speed = 0; this.stillSince = 0; this.lastTime = 0; this.last = null;
-    this.stamps = []; this.events = 0; this.lastEventAt = 0;
-    this.orientation = (e) => this.onOrientation(e);
+    this.sensor = new TiltSensor({ onReading: (tilt) => this.onTilt(tilt), onNoSensor: () => { if (this.mode === "tilt") this.onNoSensor(); } });
     this.frame = (now) => this.tick(now);
     this.bindInputs();
   }
@@ -45,47 +33,31 @@ export class TiltPen {
     this.lift();
     this.mode = mode;
     this.hold.hidden = mode !== "tilt";
-    removeEventListener("deviceorientation", this.orientation);
-    if (mode === "tilt") {
-      this.origin = null; // switching back to tilt centres on the current pose
-      addEventListener("deviceorientation", this.orientation);
-      clearTimeout(this.noSensorTimer);
-      // Desktop browsers and some in-app browsers expose the API but never fire events.
-      this.noSensorTimer = setTimeout(() => { if (this.mode === "tilt" && !this.events) this.onNoSensor(); }, 2500);
-    }
+    // Switching back to tilt centres on the current pose.
+    if (mode === "tilt") this.sensor.start(); else this.sensor.stop();
     cancelAnimationFrame(this.raf); this.previous = 0; this.raf = requestAnimationFrame(this.frame);
   }
 
   stop() {
     this.lift(); this.mode = "off";
-    removeEventListener("deviceorientation", this.orientation);
-    clearTimeout(this.noSensorTimer); cancelAnimationFrame(this.raf);
+    this.sensor.stop(); cancelAnimationFrame(this.raf);
   }
 
   /** Makes the current pose the centre of the canvas. */
   recenter() {
     this.lift();
-    if (this.raw) this.origin = { ...this.raw };
+    this.sensor.recenter();
     this.cursor = { x: 0.5, y: 0.5 }; this.target = { ...this.cursor };
   }
 
   /** Sensor health for the diagnostics strip. */
-  diagnostics(now = performance.now()) {
-    this.stamps = this.stamps.filter((t) => now - t < 2000);
-    return { mode: this.mode, hz: this.stamps.length / 2, events: this.events, ageMs: this.lastEventAt ? now - this.lastEventAt : null, ...this.relative };
-  }
+  diagnostics(now = performance.now()) { return { mode: this.mode, ...this.sensor.diagnostics(now) }; }
 
-  onOrientation(e) {
-    if (!Number.isFinite(e.beta) || !Number.isFinite(e.gamma)) return;
-    const now = performance.now();
-    this.events++; this.lastEventAt = now; this.stamps.push(now);
-    this.raw = { beta: e.beta, gamma: e.gamma };
-    if (!this.origin) this.recenter();
-    // Landscape swaps physical tilt axes into screen coordinates.
-    const angle = ((screen.orientation?.angle ?? /** @type {any} */ (globalThis).orientation ?? 0) * Math.PI) / 180;
-    const gamma = shortest(this.raw.gamma, this.origin.gamma), beta = shortest(this.raw.beta, this.origin.beta);
-    this.relative = { beta, gamma };
-    const x = gamma * Math.cos(angle) + beta * Math.sin(angle), y = beta * Math.cos(angle) - gamma * Math.sin(angle);
+  /** Tilt relative to the recentred pose, in degrees (recorded with research-consented ink). */
+  get relative() { return this.sensor.relative; }
+
+  /** @param {{x:number, y:number}} tilt */
+  onTilt({ x, y }) {
     this.target = { x: clamp(0.5 + (x / this.rangeX) * 0.46, 0.03, 0.97), y: clamp(0.5 + (y / this.rangeY) * 0.46, 0.03, 0.97) };
   }
 
@@ -121,7 +93,7 @@ export class TiltPen {
   /** @param {Event} [event] */
   press(event) {
     if (this.down || this.mode === "off" || !this.canDraw()) return;
-    if (this.mode === "tilt" && !this.raw) return;
+    if (this.mode === "tilt" && !this.sensor.raw) return;
     event?.preventDefault();
     this.down = true; this.speed = 0; this.last = null;
     this.stillSince = this.lastTime = performance.now();

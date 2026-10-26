@@ -7,6 +7,7 @@ Collaborative browser games for 2 to 300 phones, in person or remote. The presen
 | Game | What happens | Sensor |
 | --- | --- | --- |
 | [Human Pixels](https://sanand0.github.io/mobile-games/human-pixels/) | Each phone traces one letter by tilting; together the room writes a paragraph. ([details](human-pixels/README.md)) | Tilt |
+| [Pass the Panda](https://sanand0.github.io/mobile-games/pass-the-panda/) | Every phone is a tile on one grid; tilt to roll the panda to a neighbour until it has visited every phone. The routes become the room's artwork. ([details](pass-the-panda/README.md)) | Tilt |
 | [Voice Choir](https://sanand0.github.io/mobile-games/voice-choir/) | Each phone hums a target note; the presenter screen shows voices converging into chords. Pitch is detected on the phone; no audio is uploaded. ([details](voice-choir/README.md)) | Microphone |
 | [Tidal Garden](https://sanand0.github.io/mobile-games/tidel-garden/) | A shared generative artwork: tilt bends currents, sway grows light, shake releases blooms. | Tilt, sway, shake |
 | [Gravity Lab](https://sanand0.github.io/mobile-games/pendulum-gravity/) | Time a pendulum with the motion sensor or a stopwatch and calculate Earth's gravity. For Classes 6–8. | Motion or stopwatch |

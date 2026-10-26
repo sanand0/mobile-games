@@ -15,20 +15,20 @@
 :root{
   --bg:#f4eee3;--paper:#fffaf1;--ink:#1b1712;--muted:#6b6257;--line:#1b17121f;
   --shadow:0 1px 0 #1b171214,0 14px 34px -18px #1b171259;
-  --orange:#e8532a;--violet:#6b4de6;--teal:#0f8f7e;--gold:#c98a00;
+  --orange:#e8532a;--violet:#6b4de6;--teal:#0f8f7e;--gold:#c98a00;--jade:#4f7f12;
   color-scheme:light;
 }
 :root[data-theme="dark"]{
   --bg:#13110f;--paper:#1d1a17;--ink:#f3ece0;--muted:#a99f92;--line:#f3ece01f;
   --shadow:0 1px 0 #ffffff0d,0 18px 40px -20px #000c;
-  --orange:#ff7a4d;--violet:#a08bff;--teal:#3fd6bf;--gold:#ffc83d;
+  --orange:#ff7a4d;--violet:#a08bff;--teal:#3fd6bf;--gold:#ffc83d;--jade:#a5d65a;
   color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#13110f;--paper:#1d1a17;--ink:#f3ece0;--muted:#a99f92;--line:#f3ece01f;
     --shadow:0 1px 0 #ffffff0d,0 18px 40px -20px #000c;
-    --orange:#ff7a4d;--violet:#a08bff;--teal:#3fd6bf;--gold:#ffc83d;
+    --orange:#ff7a4d;--violet:#a08bff;--teal:#3fd6bf;--gold:#ffc83d;--jade:#a5d65a;
     color-scheme:dark;
   }
 }
@@ -140,8 +140,21 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:.9rem;border-top:1px sol
             <div class="go" aria-hidden="true">Open game <i class="bi bi-arrow-right"></i></div>
           </article>
         </li>
+        <li data-tags="motion group">
+          <article class="card" style="--i:1;--accent:var(--jade)">
+            <div class="glyph" aria-hidden="true"><i class="bi bi-grid-3x3-gap"></i></div>
+            <h2><a href="pass-the-panda/">Pass the Panda</a></h2>
+            <p class="tag">Tilt it on.</p>
+            <p class="desc">Every phone becomes a tile on one big grid. When the panda rolls onto your screen, tilt to send it to a neighbour. Get it through every phone before time runs out; the routes become the room's artwork.</p>
+            <ul class="meta" aria-label="Details">
+              <li><i class="bi bi-phone-flip" aria-hidden="true"></i>Tilt</li>
+              <li><i class="bi bi-people" aria-hidden="true"></i>3–300 phones</li>
+            </ul>
+            <div class="go" aria-hidden="true">Open game <i class="bi bi-arrow-right"></i></div>
+          </article>
+        </li>
         <li data-tags="voice group">
-          <article class="card" style="--i:1;--accent:var(--violet)">
+          <article class="card" style="--i:2;--accent:var(--violet)">
             <div class="glyph" aria-hidden="true"><i class="bi bi-music-note-beamed"></i></div>
             <h2><a href="voice-choir/">Voice Choir</a></h2>
             <p class="tag">Hum together.</p>
@@ -154,7 +167,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:.9rem;border-top:1px sol
           </article>
         </li>
         <li data-tags="motion group">
-          <article class="card" style="--i:2;--accent:var(--teal)">
+          <article class="card" style="--i:3;--accent:var(--teal)">
             <div class="glyph" aria-hidden="true"><i class="bi bi-flower1"></i></div>
             <h2><a href="tidel-garden/">Tidal Garden</a></h2>
             <p class="tag">One room. One organism.</p>
@@ -167,7 +180,7 @@ footer{padding:24px 0 40px;color:var(--muted);font-size:.9rem;border-top:1px sol
           </article>
         </li>
         <li data-tags="motion">
-          <article class="card" style="--i:3;--accent:var(--gold)">
+          <article class="card" style="--i:4;--accent:var(--gold)">
             <div class="glyph" aria-hidden="true"><i class="bi bi-stopwatch"></i></div>
             <h2><a href="pendulum-gravity/">Gravity Lab</a></h2>
             <p class="tag">How strong is gravity?</p>
