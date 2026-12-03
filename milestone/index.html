@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3efe4">
+<meta name="description" content="Milestone: how far is a kilometre? Measure your step with your camera, race a cheetah, and walk 1 km together as a class.">
+<title>Milestone · How far is a kilometre?</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 62V28a20 20 0 0 1 40 0v34z' fill='%23fff' stroke='%23222' stroke-width='3'/%3E%3Cpath d='M12 34v-6a20 20 0 0 1 40 0v6z' fill='%23f5b700' stroke='%23222' stroke-width='3'/%3E%3Ctext x='32' y='54' font-family='sans-serif' font-weight='900' font-size='15' text-anchor='middle' fill='%23222'%3E1km%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+/* Look: Indian National Highway milestones, the white stones with yellow caps that count every kilometre.
+   Acts are milestone stones; the class walk is a road with a stone every 100 m. Dark mode is asphalt at night.
+   Display type is Overpass (from Highway Gothic, the road-sign face); body type is Atkinson Hyperlegible, for young readers. */
+:root {
+  color-scheme: light;
+  --bg: #f3efe4; --bg-2: #e8e1d0; --card: #fffdf7; --ink: #1c1c1a; --muted: #5d594f; --line: #d6cdb8;
+  --cap: #f5b700; --cap-ink: #1c1c1a; --stone: #fffdf6; --stone-ink: #1c1c1a;
+  --sign: #0b6e4f; --sign-ink: #ffffff; --hot: #d1452b; --blue: #2364c9; --ok: #11804f;
+  --road: #3a3d42; --paint: #f7f3e8; --lane: #f5b700;
+  --shadow: 0 10px 30px #3a2a0a1f;
+  --display: "Overpass", "Arial Narrow", system-ui, sans-serif; --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #16181b; --bg-2: #1d2024; --card: #22262b; --ink: #f1eee6; --muted: #aba89f; --line: #3a3f46;
+  --cap: #ffc83a; --stone: #ece8dc; --stone-ink: #1c1c1a;
+  --sign: #39c48f; --sign-ink: #06281c; --hot: #ff7a59; --blue: #7aa7ff; --ok: #4fd393;
+  --road: #2b2f35; --paint: #d9d5ca; --lane: #ffc83a;
+  --shadow: 0 10px 30px #0009;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font: 17px/1.45 var(--sans) }
+button, input, select { font: inherit; color: inherit }
+a.btn { color: inherit; text-decoration: none }
+button { cursor: pointer; touch-action: manipulation }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px }
+h1, h2, h3, .display { font-family: var(--display); letter-spacing: -.01em; margin: 0 }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .45em; min-height: 44px; padding: .5em 1em; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); font-weight: 700; white-space: nowrap }
+.btn:hover:not(:disabled) { border-color: var(--ink) }
+.btn:disabled { opacity: .45; cursor: default }
+.btn.primary { background: var(--sign); color: var(--sign-ink); border-color: var(--sign) }
+.btn.cap { background: var(--cap); color: var(--cap-ink); border-color: var(--cap) }
+.btn.hot { background: var(--hot); color: #fff; border-color: var(--hot) }
+.btn.small { min-height: 36px; padding: .3em .7em; font-size: 15px }
+.btn.big { min-height: 64px; font-size: 20px; width: 100% }
+.btn.on { border-color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink) }
+.pill { display: inline-flex; align-items: center; gap: .4em; padding: .2em .7em; border: 1px solid var(--line); border-radius: 99px; font-size: 14px; color: var(--muted); background: var(--card); white-space: nowrap }
+.pill b { color: var(--ink); font-variant-numeric: tabular-nums }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--cap) }
+.dot.live { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent) }
+.icon-btn { width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); display: inline-grid; place-items: center; flex: none; font-size: 18px }
+.brand { font: 900 clamp(20px, 2.4vw, 28px)/1 var(--display); text-transform: uppercase; letter-spacing: .02em; display: flex; align-items: center; gap: .4em; white-space: nowrap }
+.eyebrow { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700 }
+.num { font-family: var(--display); font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -.02em }
+.muted { color: var(--muted) }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: var(--shadow) }
+input[type=number], input[type=text], select.field { width: 100%; min-height: 48px; padding: .4em .7em; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); font-size: 20px }
+input:user-invalid { border-color: var(--hot) }
+
+/* Milestone stone: white slab, rounded head, yellow cap. */
+.stone { --w: 64px; position: relative; display: grid; grid-template-rows: 46% 54%; width: var(--w); aspect-ratio: 3 / 4; border: 2px solid var(--stone-ink); border-radius: calc(var(--w) / 2) calc(var(--w) / 2) 6px 6px; background: var(--stone); color: var(--stone-ink); overflow: hidden; text-align: center; font-family: var(--display); font-weight: 900; line-height: 1; box-shadow: 0 4px 0 color-mix(in srgb, var(--stone-ink) 25%, transparent) }
+.stone .cap { background: var(--cap); display: grid; place-items: end center; padding-bottom: 2px; border-bottom: 2px solid var(--stone-ink); font-size: calc(var(--w) * .3) }
+.stone .body { display: grid; place-items: center; font-size: calc(var(--w) * .2); text-transform: uppercase; padding: 0 2px }
+
+/* ---------- Landing ---------- */
+#landing { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px }
+#landing .sheet { width: min(560px, 100%); display: grid; gap: 18px }
+#landing h1 { font-size: clamp(42px, 9vw, 72px); line-height: .95; font-weight: 900; text-transform: uppercase }
+#landing h1 em { font-style: normal; color: var(--sign) }
+.hero { display: flex; align-items: end; gap: 12px; height: 120px }
+.hero .stone { --w: 70px; animation: rise .7s cubic-bezier(.2, .9, .3, 1.3) both; animation-delay: calc(var(--i) * 120ms) }
+.hero .road { flex: 1; height: 16px; border-radius: 4px; background: var(--road); position: relative; overflow: hidden; align-self: end; margin-bottom: 4px }
+.hero .road::after { content: ""; position: absolute; inset: 7px 0 auto; height: 3px; background: repeating-linear-gradient(90deg, var(--lane) 0 18px, transparent 18px 34px); animation: drive 1.4s linear infinite }
+@keyframes rise { from { transform: translateY(40px); opacity: 0 } }
+@keyframes drive { to { background-position: -34px 0 } }
+.join-row { display: flex; gap: 8px }
+.join-row input { text-transform: uppercase; letter-spacing: .2em; font-family: var(--display); font-weight: 800 }
+.or { text-align: center; color: var(--muted); font-size: 14px }
+.fine { font-size: 14px; color: var(--muted); margin: 0 }
+
+/* ---------- Participant ---------- */
+#player { min-height: 100dvh; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; padding: 0 12px calc(12px + env(safe-area-inset-bottom)) }
+.p-head { display: flex; align-items: center; gap: 8px; padding: 10px 0 6px }
+.p-head .spacer { flex: 1 }
+.me-btn { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font-weight: 700; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.me-btn .face { font-size: 22px }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px 0 12px; justify-items: center }
+.tab { background: none; border: 0; padding: 4px 0 0; display: grid; justify-items: center; gap: 4px; position: relative; color: var(--muted); font-size: 13px; font-weight: 700 }
+.tab .stone { --w: 52px; transition: transform .2s; opacity: .72 }
+.tab[aria-selected="true"] .stone { transform: translateY(-4px) scale(1.06); opacity: 1; box-shadow: 0 6px 0 var(--sign) }
+.tab[aria-selected="true"] { color: var(--ink) }
+.tab .now { position: absolute; top: 0; right: calc(50% - 32px); width: 14px; height: 14px; border-radius: 50%; background: var(--hot); border: 2px solid var(--bg); animation: pulse 1.4s ease-in-out infinite }
+@keyframes pulse { 50% { transform: scale(1.3) } }
+.panel { display: grid; gap: 12px; animation: slide .3s ease both }
+@keyframes slide { from { opacity: 0; transform: translateY(8px) } }
+.panel h2 { font-size: 26px; font-weight: 900; line-height: 1.1 }
+.panel p { margin: 0 }
+.ask { display: grid; gap: 6px }
+.ask label { font-weight: 700 }
+.ask .row { display: flex; gap: 8px; align-items: center }
+.ask .row > input, .ask .row > select { min-width: 0 }
+.ask .unit { color: var(--muted); font-weight: 700; white-space: nowrap; min-width: 3.2em }
+.seg { display: flex; border: 1.5px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; background: var(--bg-2) }
+.seg button { flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: transparent; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted) }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 4px #0002 }
+.chips { display: flex; gap: 6px; flex-wrap: wrap }
+.chip { border: 1.5px solid var(--line); background: var(--card); border-radius: 99px; padding: .25em .8em; font-weight: 700; font-size: 15px; min-height: 36px }
+.chip[aria-pressed="true"] { background: var(--cap); color: var(--cap-ink); border-color: var(--cap) }
+.result { display: grid; gap: 4px; border-left: 6px solid var(--cap); padding: 10px 14px; background: var(--card); border-radius: 0 12px 12px 0 }
+.result .num { font-size: 52px; line-height: 1 }
+.result .num small { font-size: .42em; font-weight: 800; margin-left: .15em }
+.working { font-family: var(--display); font-weight: 700; font-size: 19px; display: grid; gap: 2px; padding: 10px 14px; background: var(--bg-2); border-radius: 10px }
+.feedback { font-weight: 700; padding: 10px 14px; border-radius: 10px }
+.feedback.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok) }
+.feedback.no { background: color-mix(in srgb, var(--hot) 14%, transparent); color: var(--hot) }
+.history { display: flex; gap: 8px; flex-wrap: wrap; font-size: 15px; color: var(--muted) }
+.history span { border: 1px dashed var(--line); border-radius: 8px; padding: 2px 8px }
+
+/* Camera */
+.cam { position: relative; border-radius: 14px; overflow: hidden; background: #111; aspect-ratio: 4 / 3; max-height: 46dvh; width: 100%; display: grid }
+.cam video, .cam canvas { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover }
+.cam.mirror video, .cam.mirror canvas { transform: scaleX(-1) }
+.cam .say { grid-area: 1 / 1; align-self: start; justify-self: center; margin-top: 10px; padding: 6px 14px; border-radius: 99px; background: #000b; color: #fff; font-weight: 700; font-size: 17px; text-align: center; max-width: 92% }
+.cam .big { grid-area: 1 / 1; align-self: end; justify-self: start; margin: 8px 12px; color: #fff; text-shadow: 0 2px 8px #000; font: 900 clamp(40px, 15vw, 72px)/1 var(--display) }
+.cam .big small { font-size: .38em; margin-left: .15em }
+.cam .flip { grid-area: 1 / 1; align-self: end; justify-self: end; margin: 8px; background: #000a; color: #fff; border: 0 }
+/* Video is composited on its own layer: overlays need a stacking context to paint above it. */
+.cam .say, .cam .big, .cam .flip, .cam-idle { position: relative; z-index: 2 }
+.cam-idle { grid-area: 1 / 1; display: grid; place-items: center; text-align: center; color: #eee; padding: 16px; gap: 8px }
+.cam-idle svg { width: min(220px, 70%) }
+.gauge-row { display: flex; gap: 12px; align-items: center }
+.speed { font: 900 64px/1 var(--display); font-variant-numeric: tabular-nums }
+.speed small { font-size: .32em; font-weight: 800 }
+.bar { height: 22px; border-radius: 6px; background: var(--road); position: relative; overflow: hidden }
+.bar i { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(90deg, var(--cap) 0 14px, color-mix(in srgb, var(--cap) 70%, #000) 14px 18px); transition: width .6s }
+.tapper { min-height: 140px; font: 900 34px/1 var(--display); border-radius: 18px }
+.mycard table { width: 100%; border-collapse: collapse; font-size: 15px }
+.mycard td, .mycard th { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left }
+.mycard td.n { text-align: right; font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums }
+.pause { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; text-align: center; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(6px); font: 900 34px/1.2 var(--display); padding: 24px }
+.pause div { font-size: 90px }
+.diag { margin-top: auto; padding-top: 10px; font: 12px/1.3 ui-monospace, monospace; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+dialog { border: 0; border-radius: 18px; padding: 0; width: min(480px, 94vw); max-height: 92dvh; overflow: auto; background: var(--card); color: var(--ink); box-shadow: var(--shadow) }
+dialog::backdrop { background: #0008 }
+dialog form { display: grid; gap: 14px; padding: 20px }
+.avatars { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px }
+.avatars button { aspect-ratio: 1; font-size: clamp(18px, 5.5vw, 24px); border-radius: 10px; border: 2px solid transparent; background: var(--bg-2); padding: 0 }
+.avatars button[aria-pressed="true"] { border-color: var(--sign); background: var(--card) }
+.consent { display: flex; gap: 10px; align-items: start; font-size: 15px; color: var(--muted) }
+.consent input { width: 22px; height: 22px; flex: none; margin-top: 1px }
+
+/* ---------- Presenter ---------- */
+#presenter { height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden }
+.bar-top { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--card) }
+.bar-top .spacer { flex: 1 }
+.stepper { display: flex; align-items: end; gap: 10px }
+.stepper button { background: none; border: 0; padding: 0; display: grid; justify-items: center; gap: 2px; color: var(--muted); font-size: 12px; font-weight: 700 }
+.stepper .stone { --w: 40px; opacity: .55; transition: transform .2s, opacity .2s }
+.stepper button[aria-current="step"] .stone { opacity: 1; transform: translateY(-3px) scale(1.12); box-shadow: 0 5px 0 var(--sign) }
+.stepper button[aria-current="step"] { color: var(--ink) }
+.p-main { display: grid; grid-template-columns: 1fr 330px; min-height: 0; position: relative }
+.stage { position: relative; min-height: 0; overflow: auto; padding: 18px 24px; display: flex; flex-direction: column; gap: 14px }
+.stage h2 { font-size: clamp(28px, 3.4vw, 48px); font-weight: 900; line-height: 1.05 }
+.stage .sub { font-size: clamp(16px, 1.5vw, 22px); color: var(--muted) }
+.stage svg { width: 100%; height: auto; display: block; overflow: visible }
+.stage svg text { font-family: var(--display); fill: var(--ink) }
+.side { border-left: 1px solid var(--line); padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 16px; background: color-mix(in srgb, var(--card) 50%, transparent) }
+.qr { display: grid; gap: 8px; justify-items: center; text-align: center }
+.qr img { width: 100%; max-width: 260px; aspect-ratio: 1; image-rendering: pixelated; background: #fff; padding: 8px; border-radius: 10px }
+.room-code { font: 900 30px/1 var(--display); letter-spacing: .12em }
+.url { font-size: 13px; color: var(--muted); word-break: break-all }
+.script { border-left: 6px solid var(--sign); background: var(--card); border-radius: 0 12px 12px 0; padding: 12px 14px; display: grid; gap: 8px }
+.script ol { margin: 0; padding-left: 1.2em; display: grid; gap: 6px }
+.script .q { font-weight: 700; border-top: 1px dashed var(--line); padding-top: 8px }
+.script .q::before { content: "Ask: "; color: var(--sign) }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--card) }
+.controls .group { display: flex; gap: 8px; align-items: center; padding-right: 8px; border-right: 1px solid var(--line) }
+.controls .group:last-child { border-right: 0 }
+details.menu { position: relative }
+details.menu summary { list-style: none }
+details.menu summary::-webkit-details-marker { display: none }
+details.menu .items { position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 20; min-width: 270px; display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow) }
+details.menu .items label { display: flex; gap: 8px; align-items: center; font-size: 14px }
+.places-edit { display: grid; gap: 6px }
+.places-edit .row { display: grid; grid-template-columns: 1fr 80px 36px; gap: 6px }
+.places-edit input { min-height: 36px; font-size: 15px; padding: .2em .5em; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); width: 100% }
+.wall { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start }
+.who { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 6px; border-radius: 99px; background: var(--card); border: 1px solid var(--line); font-weight: 700; cursor: pointer }
+.who.new { animation: rise .4s ease both }
+.who .face { font-size: 24px }
+.who.away { color: var(--muted); border-style: dashed; background: transparent }
+.who.away .face { filter: grayscale(1) }
+.who .tick { color: var(--ok) }
+.big-qr { display: grid; grid-template-columns: minmax(220px, 34vh) 1fr; gap: 28px; align-items: center }
+.big-qr img { width: 100%; background: #fff; padding: 12px; border-radius: 14px }
+.howto { display: grid; gap: 10px; font-size: clamp(16px, 1.6vw, 22px) }
+.howto li { margin-left: 1.1em }
+.stats { display: flex; gap: 10px; flex-wrap: wrap }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 16px; min-width: 150px }
+.stat .num { font-size: clamp(30px, 3.4vw, 52px); line-height: 1 }
+.stat .label { color: var(--muted); font-size: 15px }
+.banner { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 14px; background: var(--hot); color: #fff; font: 900 clamp(20px, 2.2vw, 32px)/1.1 var(--display); animation: rise .35s ease both }
+.banner .face { font-size: 1.6em }
+.gauges { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px }
+.gauge { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; display: grid; gap: 2px; position: relative }
+.gauge.lead { border: 3px solid var(--hot) }
+.gauge .name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.gauge .v { font: 900 26px/1 var(--display); font-variant-numeric: tabular-nums }
+.gauge .k { font-size: 13px; color: var(--muted) }
+.needle { transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); transform-origin: 60px 60px }
+.cols { display: grid; grid-template-columns: 1fr 360px; gap: 18px; align-items: start }
+table.board { width: 100%; border-collapse: collapse; font-size: clamp(15px, 1.3vw, 19px) }
+table.board th, table.board td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap }
+table.board td.n, table.board th.n { text-align: right; font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums }
+.empty { color: var(--muted); font-size: clamp(18px, 1.8vw, 26px); padding: 40px 0; text-align: center }
+.celebrate { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 82%, transparent); z-index: 5; text-align: center; animation: slide .5s ease both }
+.celebrate h2 { font-size: clamp(40px, 6vw, 96px) }
+.confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden }
+.confetti i { position: absolute; top: -20px; width: 10px; height: 16px; animation: fall 2.8s linear infinite }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg) } }
+.paused-badge { position: absolute; top: 12px; right: 18px; background: var(--hot); color: #fff; padding: 6px 14px; border-radius: 99px; font-weight: 800; z-index: 6 }
+.toast { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 30px); opacity: 0; pointer-events: none; transition: .25s; z-index: 50; display: flex; gap: 10px; align-items: center; background: var(--ink); color: var(--bg); padding: 10px 10px 10px 16px; border-radius: 12px; max-width: min(560px, 92vw); box-shadow: var(--shadow) }
+.toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto }
+.toast button { background: none; border: 0; color: inherit; font-size: 18px }
+@media (max-width: 1000px) {
+  .p-main { grid-template-columns: 1fr } .side { border-left: 0; border-top: 1px solid var(--line) } #presenter { height: auto; min-height: 100dvh; overflow: visible }
+  .cols, .big-qr { grid-template-columns: 1fr } .stepper .stone { --w: 32px }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+</style>
+</head>
+<body>
+<!-- Landing -->
+<main id="landing" hidden>
+  <div class="sheet">
+    <div class="hero" aria-hidden="true">
+      <div class="stone" style="--i:0"><div class="cap">0</div><div class="body">km</div></div>
+      <div class="road"></div>
+      <div class="stone" style="--i:2"><div class="cap">1</div><div class="body">km</div></div>
+    </div>
+    <div class="eyebrow">A classroom activity · 1 to 40 students · phone or laptop</div>
+    <h1>How far is a <em>kilometre?</em></h1>
+    <p>Guess it. Measure your own step with your camera. Race a cheetah. Then walk 1 km together as a class, and turn real places into your own steps and minutes.</p>
+    <button class="btn primary big" id="create"><i class="bi bi-easel"></i> Create a class room and present</button>
+    <div class="or">or join a room</div>
+    <form class="join-row" id="join-form">
+      <input id="join-code" type="text" placeholder="ROOM CODE" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" minlength="8" maxlength="8" required>
+      <button class="btn" type="submit">Join <i class="bi bi-arrow-right"></i></button>
+    </form>
+    <a class="btn" href="?solo"><i class="bi bi-person-walking"></i> Try it on your own (homework)</a>
+    <p class="fine">No login, no app. The camera picture never leaves your device: it only works out your steps and speed. Your phone sends just your numbers to the class screen through a public relay, so the room code is public.</p>
+  </div>
+</main>
+
+<!-- Participant -->
+<main id="player" hidden>
+  <header class="p-head">
+    <div class="brand"><span class="stone" style="--w:26px;box-shadow:none;border-width:1.5px" aria-hidden="true"><span class="cap" style="border-width:1.5px"></span><span class="body"></span></span>Milestone</div>
+    <div class="spacer"></div>
+    <span class="pill" title="Connection to the class screen"><i class="dot" id="p-dot"></i><span id="p-net">Connecting</span></span>
+    <button class="me-btn" id="me-btn" title="Your name, animal and height"><span class="face" id="me-face">🐯</span><span id="me-name">You</span></button>
+    <button class="icon-btn theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi bi-moon-stars"></i></button>
+  </header>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Activities"></nav>
+  <div id="panels"></div>
+  <div class="diag" id="p-diag" aria-label="Diagnostics"></div>
+</main>
+<div class="pause" id="pause" hidden role="alertdialog" aria-label="Paused"><p><span aria-hidden="true" style="font-size:90px;display:block">👀</span>Eyes on your teacher</p></div>
+
+<dialog id="setup" aria-labelledby="setup-title">
+  <form method="dialog" id="setup-form">
+    <h2 id="setup-title">Who's walking?</h2>
+    <div class="ask"><label for="name">First name (optional)</label><input id="name" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" placeholder="e.g. Diya"></div>
+    <div class="ask"><label id="avatar-label">Pick an animal</label><div class="avatars" id="avatars" role="group" aria-labelledby="avatar-label"></div></div>
+    <div class="ask"><label for="height">How tall are you?</label>
+      <div class="row"><input id="height" type="number" inputmode="numeric" min="80" max="210" step="1" required><span class="unit">cm</span></div>
+      <span class="muted" style="font-size:14px">Don't know? Keep 135. The camera uses your height as its ruler.</span></div>
+    <label class="consent"><input type="checkbox" id="consent"><span>My teacher may keep my numbers (no name) to look at later.</span></label>
+    <button class="btn primary big" value="ok">Let's go <i class="bi bi-arrow-right"></i></button>
+  </form>
+</dialog>
+
+<!-- One camera block, moved into whichever activity is using it -->
+<template id="cam-template">
+  <div class="cam mirror" id="cam">
+    <video id="video" playsinline muted aria-label="Camera preview"></video>
+    <canvas id="overlay" aria-hidden="true"></canvas>
+    <div class="cam-idle" id="cam-idle">
+      <svg viewBox="0 0 220 110" aria-hidden="true"><rect x="2" y="88" width="216" height="6" rx="3" fill="#555"/><g fill="none" stroke="#f5b700" stroke-width="5" stroke-linecap="round"><circle cx="60" cy="18" r="9"/><path d="M60 28v30m0-22-14 14m14-14 14 12M60 58l-12 28m12-28 14 28"/></g><path d="M100 50h70m-12-10 12 10-12 10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="186" y="40" width="22" height="40" rx="4" fill="#ddd"/><circle cx="197" cy="48" r="3" fill="#111"/></svg>
+      <span>Prop the camera 3 big steps away. Walk <b>across</b> it, side-on.</span>
+    </div>
+    <div class="say" id="cam-say" hidden></div>
+    <div class="big" id="cam-big"></div>
+    <button class="icon-btn flip" id="cam-flip" type="button" title="Switch camera" aria-label="Switch between front and back camera"><i class="bi bi-arrow-repeat"></i></button>
+  </div>
+</template>
+
+<!-- Presenter -->
+<main id="presenter" hidden>
+  <header class="bar-top">
+    <div class="brand"><span class="stone" style="--w:26px;box-shadow:none;border-width:1.5px" aria-hidden="true"><span class="cap" style="border-width:1.5px"></span><span class="body"></span></span>Milestone</div>
+    <span class="pill" title="Relay connection"><i class="dot" id="h-dot"></i><span id="h-net">Connecting</span></span>
+    <span class="pill" title="Students connected now"><i class="bi bi-people"></i><b id="h-count">0</b></span>
+    <div class="spacer"></div>
+    <nav class="stepper" id="stepper" aria-label="Activities (← → keys)"></nav>
+    <div class="spacer"></div>
+    <button class="btn small" id="pin" title="Pin the join QR code on screen (Q)"><i class="bi bi-qr-code"></i> QR</button>
+    <button class="icon-btn theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi bi-moon-stars"></i></button>
+    <button class="icon-btn" id="fullscreen" title="Fullscreen" aria-label="Fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
+  </header>
+  <div class="p-main">
+    <section class="stage" id="stage" aria-live="polite"></section>
+    <aside class="side">
+      <div class="qr" id="qr-panel">
+        <img id="qr" alt="QR code to join this class">
+        <div class="eyebrow">Scan to join</div>
+        <div class="room-code" id="room-code"></div>
+        <div class="url" id="join-url"></div>
+        <button class="btn small" id="copy"><i class="bi bi-clipboard"></i> Copy link</button>
+      </div>
+      <div class="script" id="script"></div>
+    </aside>
+  </div>
+  <nav class="controls" aria-label="Presenter controls">
+    <div class="group">
+      <button class="btn small" id="prev" title="Previous activity (←)"><i class="bi bi-chevron-left"></i></button>
+      <button class="btn small primary" id="next" title="Next activity (→)">Next <i class="bi bi-chevron-right"></i></button>
+      <button class="btn small" id="pause-btn" title="Freeze every phone with 'Eyes on your teacher' (Space)"><i class="bi bi-pause-fill"></i> Eyes up</button>
+      <button class="btn small cap" id="reveal" title="Compare guesses with the real numbers (R)"><i class="bi bi-eye"></i> Reveal</button>
+      <button class="btn small" id="replay" title="Race everyone's latest speed over 1 km against a tortoise, a bicycle, an auto and a cheetah (P)"><i class="bi bi-flag"></i> Race replay</button>
+    </div>
+    <div class="group">
+      <select class="btn small" id="goal" title="Class walk goal" aria-label="Class walk goal">
+        <option value="100">Goal 100 m</option><option value="250">Goal 250 m</option><option value="500">Goal 500 m</option><option value="1000" selected>Goal 1 km</option><option value="2000">Goal 2 km</option>
+      </select>
+      <details class="menu"><summary class="btn small"><i class="bi bi-geo-alt"></i> Places</summary>
+        <div class="items places-edit" id="places-edit"></div>
+      </details>
+      <button class="btn small on" id="names" title="Show typed names (N). Off shows animal names only. Click a student to hide just theirs."><i class="bi bi-person-badge"></i> Names</button>
+    </div>
+    <div class="group">
+      <button class="btn small" id="clear" title="Clear this activity's numbers for everyone"><i class="bi bi-eraser"></i> <span>Reset act</span></button>
+      <details class="menu"><summary class="btn small"><i class="bi bi-download"></i> Export</summary>
+        <div class="items">
+          <button class="btn small" id="export-json"><i class="bi bi-filetype-json"></i> Class summary (JSON)</button>
+          <button class="btn small" id="export-csv"><i class="bi bi-filetype-csv"></i> Consenting students (CSV)</button>
+          <span class="muted" style="font-size:13px">No names or device IDs. Per-student rows only for those who ticked consent.</span>
+        </div>
+      </details>
+      <details class="menu"><summary class="btn small"><i class="bi bi-people"></i> Simulate</summary>
+        <div class="items">
+          <label><input type="checkbox" id="chaos" checked> Late joins, drop-outs, slow and silly students</label>
+          <button class="btn small" data-sim="3">Add 3 virtual students</button>
+          <button class="btn small" data-sim="30">Add 30 virtual students</button>
+          <button class="btn small" data-sim="300">Add 300 virtual students</button>
+          <button class="btn small" id="sim-stop"><i class="bi bi-person-x"></i> Remove virtual students</button>
+        </div>
+      </details>
+      <button class="btn small" id="new-room" title="Start over with a new room code"><i class="bi bi-plus-square"></i> <span>New room</span></button>
+    </div>
+  </nav>
+</main>
+<div class="toast" id="toast"><span id="toast-text" role="status"></span><button id="toast-close" title="Dismiss" aria-label="Dismiss notification"><i class="bi bi-x-lg"></i></button></div>
+
+<script type="module">
+// @ts-check
+import { MqttClient, LocalBus } from "../shared/mqtt.js";
+import { requestMotion } from "../shared/tilt.js";
+import { Pedometer } from "../shared/pedometer.js";
+import { WalkTracker, walkDone, startCamera, LM } from "../shared/walk.js";
+import {
+  ACTS, ACT_IDS, PHASES, LOBBY, AVATARS, GHOSTS, DEFAULT_PLACES, DEFAULT_HEIGHT, KM_CM, topics, presenterKey, verifier, MilestoneRoom, Walker,
+  stepsPerKm, minutesPerKm, kmh, duration, fmt, stepLike, pitches, stepWorking, checkAnswer, normalStep, trustedStep, oddStep, latestRun, median, MAX_SPEED,
+  simulatedClass, virtualWalker, VIRTUAL_ID, summary, csv,
+} from "./milestone.js";
+
+/** @returns {any} */
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const ROOM = /^[A-HJ-NP-Z2-9]{8}$/;
+const store = {
+  get: (key) => { try { return JSON.parse(localStorage.getItem(key) ?? "null"); } catch { return null; } },
+  set: (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } },
+};
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const SVGNS = "http://www.w3.org/2000/svg", SVG_TAGS = new Set(["svg", "g", "rect", "line", "circle", "path", "text", "tspan", "title", "polygon"]);
+/** Builds DOM (HTML or SVG) from tag, attributes and children. Text goes in as text nodes, so names can never inject markup. */
+function h(tag, attrs = {}, ...kids) {
+  const el = SVG_TAGS.has(tag) ? document.createElementNS(SVGNS, tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs ?? {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "class" && !SVG_TAGS.has(tag)) el.className = v;
+    else el.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+  return el;
+}
+const stoneEl = (cap, body, w) => h("span", { class: "stone", style: w ? `--w:${w}px` : null, "aria-hidden": "true" }, h("span", { class: "cap" }, cap), h("span", { class: "body" }, body));
+const isPhone = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+// ---------- Theme ----------
+let onTheme = () => {};
+function setTheme(theme, remember = false) {
+  document.documentElement.dataset.theme = theme;
+  if (remember) store.set("milestone:theme", theme); // only an explicit toggle overrides the OS preference later
+  document.querySelector('meta[name="theme-color"]').content = css("--bg");
+  for (const b of document.querySelectorAll(".theme-toggle i")) b.className = theme === "dark" ? "bi bi-sun" : "bi bi-moon-stars";
+  onTheme();
+}
+setTheme(store.get("milestone:theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+for (const b of document.querySelectorAll(".theme-toggle")) b.addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark", true));
+
+let toastTimer;
+function toast(text, ms = 3200) {
+  $("toast-text").textContent = text; $("toast").classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").classList.remove("show"), ms);
+}
+$("toast-close").onclick = () => { clearTimeout(toastTimer); $("toast").classList.remove("show"); };
+
+/** Sound: a short tick per step and spoken results, so a child 3 m from the screen still knows what happened. */
+const sound = (() => {
+  let ac = null, on = store.get("milestone:sound") ?? true;
+  return {
+    get on() { return on; }, set on(v) { on = v; store.set("milestone:sound", v); },
+    unlock() { try { ac ??= new AudioContext(); ac.resume(); } catch { /* no audio */ } },
+    tick(f = 880) {
+      if (!on || ac?.state !== "running") return;
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+      o.frequency.value = f; g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.13);
+    },
+    say(text) {
+      if (!on || !globalThis.speechSynthesis) return;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(text), { rate: 1.05, lang: "en-IN" }));
+    },
+  };
+})();
+
+const room = (params.get("room") ?? "").toUpperCase();
+if (params.has("solo")) player(null);
+else if (!ROOM.test(room)) landing();
+else if (params.has("present")) presenter(room);
+else player(room);
+
+// ---------- Landing ----------
+function landing(message = "") {
+  $("landing").hidden = false;
+  if (message) toast(message, 7000);
+  $("create").onclick = async () => {
+    $("create").disabled = true; $("create").lastChild.textContent = " Creating a room…";
+    try {
+      const key = await presenterKey();
+      // Only the presenter's browser holds the signing key; the audience link carries just the room code.
+      store.set(`milestone:key:${key.room}`, key.jwk);
+      location.search = `?room=${key.room}&present`;
+    } catch {
+      $("create").disabled = false; $("create").lastChild.textContent = " Create a class room and present";
+      toast("This browser cannot create signing keys. Open the page over HTTPS (or localhost).", 6000);
+    }
+  };
+  $("join-form").onsubmit = (e) => {
+    e.preventDefault();
+    const code = $("join-code").value.toUpperCase().replace(/[^A-Z2-9]/g, "");
+    if (ROOM.test(code)) location.search = `?room=${code}`;
+    else toast("Room codes have 8 letters and digits, e.g. K7QPX2MD.");
+  };
+}
+
+// ---------- Participant ----------
+function player(room) {
+  $("player").hidden = false;
+  document.title = room ? `Milestone · ${room}` : "Milestone · on my own";
+  const solo = !room, t = room ? topics(room) : null, key = (k) => `milestone:${k}:${room ?? "solo"}`;
+  let id = store.get(key("id"));
+  if (!id) { id = crypto.getRandomValues(new Uint32Array(3)).reduce((s, n) => s + n.toString(36), "").slice(0, 16).padEnd(8, "0"); store.set(key("id"), id); }
+  const verify = room ? verifier(room) : null;
+  let chain = Promise.resolve(), netStatus = solo ? "solo" : "connecting";
+  const net = solo ? null : new MqttClient({
+    prefix: "msp",
+    onMessage: (_topic, envelope) => { chain = chain.then(() => verify(envelope)).then((data) => data && session.receive(data)); },
+    onStatus: (status) => { netStatus = status; $("p-dot").classList.toggle("live", status === "live"); $("p-net").textContent = { live: "Live", connecting: "Connecting", reconnecting: "Reconnecting…", closed: "Offline" }[status]; },
+    onLive: () => { session.dirty = true; session.lastSend = -1e9; },
+  });
+  const session = new Walker({ id, send: (data) => (net ? net.publish(t.up, data) : true), onChange: (type) => onChange(type) });
+  // Everything this phone measured survives a reload (and a presenter restart: it is re-sent).
+  Object.assign(session.me, store.get(key("me")) ?? {});
+  if (solo) { $("p-net").textContent = "On my own"; $("p-dot").classList.add("live"); session.room.phase = "step"; }
+  const ui = { tab: store.get(key("tab")) ?? (solo ? "step" : "guess"), modes: { step: "camera", race: "camera", walk: isPhone ? "carry" : "camera", ...store.get("milestone:modes") }, kind: "normal", calc: { tries: 0, ok: null }, followed: null };
+
+  function onChange(type) {
+    store.set(key("me"), session.me);
+    if (type === "cleared") { toast("Your teacher reset an activity. Try again!"); render(); }
+    if (type === "phase" || (type === "state" && ui.followed !== session.room.phase)) {
+      // Follow the teacher to each new act, once; the child can still look at other tabs.
+      if (ACT_IDS.includes(session.room.phase) && ui.followed !== session.room.phase) { ui.followed = session.room.phase; select(session.room.phase); }
+    }
+    $("pause").hidden = !session.room.paused;
+    if (type !== "me") refreshLive();
+  }
+
+  // ---------- Who am I ----------
+  const avatarButtons = AVATARS.map(([e, name], i) => h("button", { type: "button", "aria-label": name, title: name, "aria-pressed": "false", onclick: () => { pick = i; for (const b of avatarButtons) b.setAttribute("aria-pressed", String(b === avatarButtons[i])); } }, e));
+  let pick = session.me.a;
+  $("avatars").append(...avatarButtons);
+  function openSetup() {
+    $("name").value = session.me.n; $("height").value = session.me.h; $("consent").checked = session.me.c;
+    pick = session.me.a; avatarButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === pick)));
+    $("setup").showModal();
+  }
+  $("setup").addEventListener("close", () => {
+    sound.unlock();
+    session.set({ n: $("name").value.trim().slice(0, 14), a: pick, h: clamp(Math.round(+$("height").value || DEFAULT_HEIGHT), 80, 210), c: $("consent").checked });
+    store.set(key("setup"), true);
+    tracker.heightM = session.me.h / 100;
+    header(); render();
+  });
+  const header = () => { $("me-face").textContent = AVATARS[session.me.a][0]; $("me-name").textContent = session.me.n || AVATARS[session.me.a][1]; };
+  $("me-btn").onclick = openSetup;
+  if (!store.get(key("setup"))) { session.me.a = Math.floor(Math.random() * AVATARS.length); pick = session.me.a; openSetup(); }
+  header();
+
+  // ---------- Tabs ----------
+  const tabs = ACTS.map((act, i) => h("button", { class: "tab", role: "tab", id: `tab-${act.id}`, "aria-controls": "panels", onclick: () => select(act.id) }, stoneEl(String(i + 1), act.name), act.name));
+  $("tabs").append(...tabs);
+  $("tabs").addEventListener("keydown", (e) => {
+    const i = ACT_IDS.indexOf(ui.tab), d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (d) { select(ACT_IDS[(i + d + 4) % 4]); $(`tab-${ui.tab}`).focus(); }
+  });
+  function select(tab) { ui.tab = tab; store.set(key("tab"), tab); stopSensors(); render(); }
+
+  // ---------- Sensors: one camera, one pedometer, one stopwatch ----------
+  const tracker = new WalkTracker({ heightM: session.me.h / 100 });
+  const camEl = $("cam-template").content.firstElementChild.cloneNode(true);
+  const cam = { ctrl: null, facing: isPhone ? "user" : "user", starting: false, purpose: null, lastSteps: 0, lastDist: 0, frameAt: 0, startedAt: 0, said: "" };
+  const camQ = (sel) => camEl.querySelector(sel);
+  camQ("#cam-flip").onclick = async () => { cam.facing = cam.facing === "user" ? "environment" : "user"; const p = cam.purpose; stopCamera(); await openCamera(p); };
+  function camSay(text) {
+    const el = camQ("#cam-say");
+    el.hidden = !text; el.textContent = text;
+    if (text && text !== cam.said && /Walk|Ready|back/.test(text)) sound.say(text.replace(/[^\w ,!.']/g, ""));
+    cam.said = text;
+  }
+  async function openCamera(purpose) {
+    if (cam.ctrl || cam.starting) { cam.purpose = purpose; resetTracker(); return; }
+    sound.unlock();
+    cam.starting = true; cam.purpose = purpose; resetTracker();
+    camQ("#cam-idle").hidden = true;
+    try {
+      cam.ctrl = await startCamera(camQ("video"), { facing: cam.facing, onFrame, onStage: (stage) => camSay({ camera: "Opening the camera…", model: "Loading the step counter (about 10 MB, once)…", live: "" }[stage]) });
+      camEl.classList.toggle("mirror", cam.facing === "user");
+      cam.startedAt = performance.now() / 1000;
+    } catch (error) {
+      camQ("#cam-idle").hidden = false; camSay("");
+      const denied = error?.name === "NotAllowedError", busy = error?.name === "NotReadableError";
+      toast(denied ? "Camera not allowed. Allow it in the browser settings, or use the other way to measure." : busy ? "Another app (Zoom?) is using this camera. Use your phone, or stop video in that app for a minute." : `Could not start the camera (${error?.message ?? error}). Use the other way to measure.`, 7000);
+    }
+    cam.starting = false;
+    render();
+  }
+  function stopCamera() { cam.ctrl?.stop(); cam.ctrl = null; cam.purpose = null; camQ("#cam-idle").hidden = false; camSay(""); camQ("#cam-big").textContent = ""; }
+  function resetTracker() { tracker.reset(); tracker.heightM = session.me.h / 100; cam.lastSteps = 0; cam.lastDist = 0; }
+
+  function onFrame(tSec, lm, w, hgt) {
+    const s = tracker.update(tSec, lm, w, hgt);
+    cam.frameAt = performance.now();
+    drawOverlay(lm, w, hgt, s);
+    const big = camQ("#cam-big");
+    if (cam.purpose === "step") {
+      if (s.steps > cam.lastSteps) { cam.lastSteps = s.steps; sound.tick(660 + s.steps * 60); }
+      camSay(!s.seen ? "Ready! Walk across ➜" : s.warn === "close" ? "Step back: show me your feet" : s.warn === "towards" ? "Walk across, not towards me" : !s.bodyPx ? "Show me head to toe" : s.steps ? "" : "Walk across ➜");
+      big.replaceChildren(String(s.steps), h("small", {}, s.steps === 1 ? "step" : "steps"));
+      if (s.stepM && walkDone(s, tSec)) {
+        const cm = s.stepM * 100, n = s.steps;
+        if (cm >= 10 && cm <= 120) {
+          session.addStep(cm, n, "camera", ui.kind);
+          sound.say(`${n} steps. Your step is ${Math.round(cm)} centimetres.`);
+          ui.calc = { tries: 0, ok: null };
+        } else toast("That didn't look like walking. Try again, side-on to the camera.");
+        resetTracker(); render();
+      }
+    }
+    if (cam.purpose === "race") {
+      const v = s.seen && s.moving ? s.speed : 0;
+      if (v > 0.3) session.live(v);
+      big.replaceChildren(fmt(s.seen ? s.speed : 0, 1), h("small", {}, "m/s"));
+      camSay(!s.seen ? "Ready! Walk or run across ➜" : s.warn === "close" ? "Step back: show me your feet" : "");
+      // A run ends when the walker leaves the view (or stops) after covering at least 1.5 m.
+      if (s.run && s.dist >= 1.5 && ((!s.seen && tSec - s.lastSeen > 0.6) || (!s.moving && s.seen && s.dist > 2))) {
+        session.addRun(s.run, "camera");
+        sound.say(`${fmt(s.run, 1)} metres per second`);
+        resetTracker(); render();
+      }
+    }
+    if (cam.purpose === "walk") {
+      const add = s.dist - cam.lastDist, steps = s.steps - cam.lastSteps;
+      if (add >= 0.5) { session.addWalk(add, Math.max(0, steps)); cam.lastDist = s.dist; cam.lastSteps = s.steps; refreshLive(); }
+      big.replaceChildren(fmt(session.me.w[0], 0), h("small", {}, "m"));
+      camSay(!s.seen ? "Walk back and forth across the camera" : s.warn === "close" ? "Step back: show me your feet" : "");
+    }
+  }
+  function drawOverlay(lm, w, hgt, s) {
+    const c = camQ("#overlay"), g = c.getContext("2d");
+    if (c.width !== w || c.height !== hgt) { c.width = w; c.height = hgt; }
+    g.clearRect(0, 0, w, hgt);
+    if (!lm) return;
+    const dot = (p, r, color) => { g.fillStyle = color; g.beginPath(); g.arc(p.x * w, p.y * hgt, r, 0, 7); g.fill(); };
+    g.strokeStyle = s.full ? "#f5b700" : "#ff7a59"; g.lineWidth = 5; g.lineCap = "round";
+    for (const [a, b] of [[LM.leftHip, LM.leftHeel], [LM.rightHip, LM.rightHeel], [LM.leftHip, LM.rightHip]]) {
+      g.beginPath(); g.moveTo(lm[a].x * w, lm[a].y * hgt); g.lineTo(lm[b].x * w, lm[b].y * hgt); g.stroke();
+    }
+    for (const i of [LM.leftEye, LM.rightEye]) dot(lm[i], 5, "#fff");
+    for (const i of [LM.leftHeel, LM.rightHeel]) dot(lm[i], 9, "#f5b700");
+  }
+
+  const ped = new Pedometer({ onStep: (n) => onPedStep(n), onNoSensor: () => { if (pedState.on) { stopPed(); toast("No step readings from this phone's motion sensor. Use the camera, or count your steps.", 6000); render(); } } });
+  const pedState = { on: false, purpose: null, start: 0, firstAt: null, lastAt: null, count: 0 };
+  async function startPed(purpose) {
+    sound.unlock();
+    const result = await requestMotion(); // must start inside the tap for iPhone Safari
+    if (result !== "granted") return toast({ denied: "Motion access was not allowed. Use the camera, or count your steps.", insecure: "Step counting needs HTTPS.", unsupported: "This device has no motion sensor. Use the camera, or count your steps." }[result], 6000);
+    Object.assign(pedState, { on: true, purpose, start: performance.now() / 1000, firstAt: null, lastAt: null, count: 0 });
+    ped.start(); render();
+  }
+  /** Speed from cadence × step. shortcut: running strides are longer than walking ones; scaled up by 1.5 above 2.6 steps/s. Camera is the accurate way. */
+  const pedSpeed = (cadence) => cadence * (session.step() / 100) * (cadence > 2.6 ? 1.5 : 1);
+  function onPedStep(n) {
+    const now = performance.now() / 1000, add = n - pedState.count;
+    pedState.count = n; pedState.firstAt ??= now; pedState.lastAt = now;
+    sound.tick(740);
+    if (pedState.purpose === "walk") session.addWalk((add * session.step()) / 100, add);
+    if (pedState.purpose === "race") session.live(pedSpeed(ped.cadence()));
+    refreshLive();
+  }
+  function stopPed() {
+    if (!pedState.on) return;
+    ped.stop(); pedState.on = false;
+    if (pedState.purpose === "race" && pedState.count >= 6 && pedState.lastAt > pedState.firstAt) {
+      const cadence = (pedState.count - 1) / (pedState.lastAt - pedState.firstAt), v = pedSpeed(cadence);
+      session.addRun(v, "carry"); sound.say(`${fmt(v, 1)} metres per second`);
+    }
+  }
+  const watch = { start: null, steps: 10 };
+  function stopSensors() { stopCamera(); stopPed(); watch.start = null; }
+
+  // ---------- Panels ----------
+  const seg = (act, options) => h("div", { class: "seg", role: "group", "aria-label": "How to measure" },
+    options.map(([mode, icon, label]) => h("button", { type: "button", "aria-pressed": String(ui.modes[act] === mode), onclick: () => { ui.modes[act] = mode; store.set("milestone:modes", ui.modes); stopSensors(); render(); } }, h("i", { class: `bi bi-${icon}` }), label)));
+  const camSlot = (purpose) => {
+    const go = h("button", { class: "btn cap big", type: "button", onclick: () => openCamera(purpose) }, h("i", { class: "bi bi-camera-video" }), cam.starting ? "Starting…" : "Start camera");
+    if (cam.ctrl && cam.purpose !== purpose) { cam.purpose = purpose; resetTracker(); }
+    return [camEl, cam.ctrl ? h("button", { class: "btn", type: "button", onclick: () => { stopCamera(); render(); } }, h("i", { class: "bi bi-stop-circle" }), "Stop camera") : go];
+  };
+  const numberInput = (id, value, attrs = {}) => h("input", { id, type: "number", inputmode: "numeric", min: 1, step: "any", value: value ?? "", ...attrs });
+  const stepInfo = () => session.hasStep() ? `your ${fmt(session.step())} cm step` : `a ${session.step()} cm step (guessed from your height; measure it in Step)`;
+
+  const panels = {
+    guess() {
+      const [gs, gm] = session.me.g;
+      return [h("h2", {}, "How far is a kilometre?"),
+        h("p", { class: "muted" }, "No working out. Just guess!"),
+        h("form", { class: "ask", onsubmit: (e) => { e.preventDefault(); const s = +$("g-steps").value, m = +$("g-min").value; if (!(s > 0) && !(m > 0)) return; session.setGuess(s > 0 ? Math.round(s) : null, m > 0 ? m : null); sound.tick(); toast("Guess sent!"); render(); } },
+          h("label", { for: "g-steps" }, "How many of YOUR steps make 1 km?"), h("div", { class: "row" }, numberInput("g-steps", gs, { max: 10000000, enterkeyhint: "next" }), h("span", { class: "unit" }, "steps")),
+          h("label", { for: "g-min" }, "How many minutes to walk 1 km?"), h("div", { class: "row" }, numberInput("g-min", gm, { max: 100000, enterkeyhint: "send" }), h("span", { class: "unit" }, "min")),
+          h("button", { class: "btn primary big" }, h("i", { class: "bi bi-send" }), gs ? "Change my guess" : "Send my guess")),
+        gs || gm ? h("div", { class: "result" }, h("span", { class: "muted" }, "Your guess"), h("b", {}, [gs ? `${fmt(gs)} steps` : null, gm ? `${fmt(gm, 1)} minutes` : null].filter(Boolean).join(" · "))) : null];
+    },
+    step() {
+      const mode = ui.modes.step, last = session.me.s[0];
+      const kinds = h("div", { class: "chips", role: "group", "aria-label": "Kind of step" }, [["normal", "Normal steps"], ["baby", "Baby steps 👶"], ["giant", "Giant steps 🦒"]].map(([k, label]) => h("button", { type: "button", class: "chip", "aria-pressed": String(ui.kind === k), onclick: () => { ui.kind = k; render(); } }, label)));
+      const out = [h("h2", {}, "How long is your step?"), seg("step", [["camera", "camera-video", "Camera"], ["tape", "rulers", "Tape or tiles"]]), kinds];
+      if (mode === "camera") out.push(h("p", {}, "Prop the phone or laptop 3 big steps away, at waist height. Walk ", h("b", {}, "across"), " it, side-on, 5 or 6 steps."), ...camSlot("step"));
+      else {
+        const calc = () => { const d = +$("t-dist").value * (+$("t-unit").value), n = +$("t-steps").value; $("t-work").textContent = d > 0 && n > 0 ? `${fmt(d)} cm ÷ ${fmt(n)} steps = ${fmt(d / n, 1)} cm per step` : "Fill in both boxes"; };
+        out.push(h("p", {}, "Walk 10 normal steps. Mark where you stop. Measure from the start to your back heel with a tape or scale, or count floor tiles (most are 60 cm or 30 cm)."),
+          h("form", { class: "ask", oninput: calc, onsubmit: (e) => {
+            e.preventDefault();
+            const d = +$("t-dist").value * (+$("t-unit").value), n = +$("t-steps").value, cm = d / n;
+            if (!(cm >= 10 && cm <= 120)) return toast("That's not a step length a person can take. Check the numbers.");
+            session.addStep(cm, n, "tape", ui.kind); ui.calc = { tries: 0, ok: null }; sound.say(`Your step is ${Math.round(cm)} centimetres`); render();
+          } },
+          h("label", { for: "t-dist" }, "Distance walked"), h("div", { class: "row" }, numberInput("t-dist", null, { required: true }), h("select", { id: "t-unit", class: "field", style: "width:90px", "aria-label": "Unit" }, h("option", { value: 1 }, "cm"), h("option", { value: 100 }, "m"))),
+          h("label", { for: "t-steps" }, "Number of steps"), numberInput("t-steps", 10, { required: true, max: 100 }),
+          h("div", { class: "working", id: "t-work" }, "Fill in both boxes"),
+          h("button", { class: "btn primary big" }, "Save my step")));
+      }
+      if (last) {
+        out.push(h("div", { class: "result" }, h("span", { class: "muted" }, `Your ${last[3] === "normal" ? "" : `${last[3]} `}step`), h("span", { class: "num" }, fmt(last[0]), h("small", {}, "cm")), h("span", {}, `${stepLike(last[0])} (30 cm)`)),
+          session.me.s.length > 1 ? h("div", { class: "history" }, "Before:", session.me.s.slice(1).map((s) => h("span", {}, `${s[3]} ${fmt(s[0])} cm`))) : null);
+        out.push(calcCard());
+      }
+      return out;
+    },
+    race() {
+      const mode = ui.modes.race, runs = session.me.r;
+      const out = [h("h2", {}, "How fast do you walk?"), seg("race", [["camera", "camera-video", "Camera"], ["carry", "phone", "Carry"], ["watch", "stopwatch", "Stopwatch"]])];
+      if (mode === "camera") out.push(h("p", {}, "Walk across the camera. Then run! Each crossing is one go."), ...camSlot("race"));
+      if (mode === "carry") out.push(h("p", {}, `Hold the phone and walk (or run) at least 10 steps. It counts steps × ${stepInfo()}.`),
+        h("div", { class: "gauge-row" }, h("div", { class: "speed", id: "live-speed" }, "0", h("small", {}, " m/s")), h("div", { class: "muted", id: "live-steps" }, "")),
+        pedState.on ? h("button", { class: "btn hot big", type: "button", onclick: () => { stopPed(); render(); } }, h("i", { class: "bi bi-stop-fill" }), "Stop") : h("button", { class: "btn cap big", type: "button", onclick: () => startPed("race") }, h("i", { class: "bi bi-play-fill" }), "Start walking"));
+      if (mode === "watch") out.push(h("p", {}, `Tap Start, walk the steps, tap Stop. Speed = steps × ${stepInfo()} ÷ time.`),
+        h("div", { class: "ask" }, h("label", { for: "w-steps" }, "Steps to walk"), numberInput("w-steps", watch.steps, { max: 200, oninput: (e) => { watch.steps = +e.target.value || 10; } })),
+        h("div", { class: "speed", id: "watch-time" }, "0.0", h("small", {}, " s")),
+        h("button", { class: `btn big ${watch.start ? "hot" : "cap"}`, type: "button", onclick: () => {
+          sound.unlock();
+          if (!watch.start) { watch.start = performance.now(); sound.tick(); return render(); }
+          const secs = (performance.now() - watch.start) / 1000, v = (watch.steps * session.step()) / 100 / secs;
+          watch.start = null;
+          if (secs < 1 || v > 12) toast("Too quick to time. Try again."); else { session.addRun(v, "watch"); sound.say(`${fmt(v, 1)} metres per second`); }
+          render();
+        } }, watch.start ? "Stop" : "Start"));
+      if (runs.length) {
+        const v = runs[0][0];
+        out.push(h("div", { class: "result" }, h("span", { class: "muted" }, "Your last go"), h("span", { class: "num" }, fmt(v, 1), h("small", {}, "m/s")),
+          h("span", {}, `${fmt(kmh(v), 1)} km/h · 1 km would take you `, h("b", {}, duration(minutesPerKm(v))))),
+          h("div", { class: "history" }, "Goes:", runs.map((r) => h("span", {}, `${fmt(r[0], 1)} m/s`)), h("span", {}, `best ${fmt(session.me.top, 1)}`)));
+        if (session.me.g[1]) out.push(h("p", {}, `You guessed ${fmt(session.me.g[1], 1)} minutes for 1 km. At this speed it's ${duration(minutesPerKm(v))}.`));
+      }
+      return out;
+    },
+    walk() {
+      const mode = ui.modes.walk, r = session.room;
+      const out = [h("h2", {}, "Walk 1 km together"),
+        h("div", { class: "stats" }, h("div", { class: "stat" }, h("div", { class: "num", id: "my-m" }, fmt(session.me.w[0])), h("div", { class: "label" }, "metres by you")),
+          solo ? null : h("div", { class: "stat" }, h("div", { class: "num", id: "class-m" }, fmt(r.total)), h("div", { class: "label" }, `of ${fmt(r.goal)} m by the class`))),
+        h("div", { class: "bar", title: "Class progress" }, h("i", { id: "class-bar", style: `width:${clamp(((solo ? session.me.w[0] : r.total) / r.goal) * 100, 0, 100)}%` })),
+        seg("walk", [["carry", "phone", "Carry"], ["camera", "camera-video", "Camera"], ["count", "hand-index", "Count"]])];
+      if (mode === "carry") out.push(h("p", {}, `Hold your phone and walk anywhere safe. Each step adds ${fmt(session.step())} cm.`),
+        pedState.on ? h("button", { class: "btn hot big", type: "button", onclick: () => { stopPed(); render(); } }, h("i", { class: "bi bi-stop-fill" }), "Stop") : h("button", { class: "btn cap big", type: "button", onclick: () => startPed("walk") }, h("i", { class: "bi bi-play-fill" }), "Start walking"));
+      if (mode === "camera") out.push(h("p", {}, "Walk back and forth across the camera. Every metre counts."), ...camSlot("walk"));
+      if (mode === "count") out.push(h("p", {}, `Tap once for every step (or ask a friend to tap). Each step adds ${fmt(session.step())} cm.`),
+        h("button", { class: "btn cap big tapper", type: "button", onclick: () => { sound.unlock(); sound.tick(); session.addWalk(session.step() / 100, 1); refreshLive(); } }, "👣 Step!"),
+        h("form", { class: "ask", onsubmit: (e) => { e.preventDefault(); const n = Math.round(+$("c-steps").value); if (n > 0 && n <= 5000) { session.addWalk((n * session.step()) / 100, n); $("c-steps").value = ""; refreshLive(); } } },
+          h("label", { for: "c-steps" }, "Or type how many steps you walked"), h("div", { class: "row" }, numberInput("c-steps", null, { max: 5000 }), h("button", { class: "btn" }, "Add"))));
+      out.push(myCard());
+      return out;
+    },
+  };
+
+  /** "How many of my steps make 1 km?": the child works it out, then sees the working and their guess. */
+  function calcCard() {
+    const cm = session.step(), work = stepWorking(cm), guess = session.me.g[0], done = session.me.k && checkAnswer(session.me.k, cm);
+    const card = h("div", { class: "card", style: "display:grid;gap:10px" }, h("h3", {}, "Your turn: how many steps make 1 km?"),
+      h("p", {}, "1 km = 1,000 m = 100,000 cm. Your step is about ", h("b", {}, `${work.round} cm`), "."));
+    if (!done) card.append(h("form", { class: "ask", onsubmit: (e) => {
+      e.preventDefault();
+      const answer = +$("k-answer").value;
+      if (!(answer > 0)) return;
+      ui.calc.tries++;
+      ui.calc.ok = checkAnswer(answer, cm);
+      session.set({ k: Math.round(answer) });
+      if (ui.calc.ok) { sound.say(`Yes! ${fmt(work.answer)} steps`); sound.tick(1046); }
+      render();
+    } }, h("div", { class: "row" }, numberInput("k-answer", null, { "aria-label": "Steps in 1 km", enterkeyhint: "done" }), h("button", { class: "btn primary" }, "Check"))));
+    if (ui.calc.ok === false && !done) card.append(h("div", { class: "feedback no" }, ui.calc.tries < 2 ? `Not quite. Hint: ${work.hint}` : "Here's the working:"));
+    if (done || ui.calc.tries >= 2) card.append(h("div", { class: "working" }, work.lines.map((l) => h("span", {}, l))));
+    if (done) card.append(h("div", { class: "feedback ok" }, "✓ That's it!"));
+    if ((done || ui.calc.tries >= 2) && guess) {
+      const ratio = work.exact / guess;
+      card.append(h("p", {}, `You guessed ${fmt(guess)}. The real number is about ${fmt(work.exact)}: `, h("b", {}, ratio > 1.15 ? `${fmt(ratio, 1)}× more than you thought!` : ratio < 0.87 ? `only ${fmt(1 / ratio, 1)}× less than you thought.` : "very close. Well guessed!")));
+    }
+    return card;
+  }
+
+  /** The child's own kilometre: their step and speed turned into steps and minutes for 1 km and the teacher's places. */
+  function myCard() {
+    const step = session.step(), walk = session.me.r.map((r) => r[0]).find((v) => v < 2.2) ?? 1.1, run = session.me.top > 2.2 ? session.me.top : null;
+    const places = session.room.places?.length ? session.room.places : DEFAULT_PLACES;
+    return h("div", { class: "card mycard" }, h("h3", {}, "My kilometre card"),
+      h("p", { class: "muted", style: "font-size:14px" }, `Step ${fmt(step)} cm${session.hasStep() ? "" : " (from height)"} · walking ${fmt(walk, 1)} m/s${session.me.r.length ? "" : " (typical)"}`),
+      h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Place"), h("th", { class: "n" }, "My steps"), h("th", { class: "n" }, "Walking"), run ? h("th", { class: "n" }, "Running") : null)),
+        h("tbody", {}, places.map((p) => h("tr", {}, h("td", {}, `${p.name} (${fmt(p.km, 2)} km)`), h("td", { class: "n" }, fmt((p.km * KM_CM) / step, 0)), h("td", { class: "n" }, duration(minutesPerKm(walk) * p.km)), run ? h("td", { class: "n" }, duration(minutesPerKm(run) * p.km)) : null)))),
+      h("p", { style: "font-size:14px;margin-top:8px" }, "Tonight: measure someone at home. Is their step longer or shorter than yours?"));
+  }
+
+  function render() {
+    for (const tab of tabs) tab.setAttribute("aria-selected", String(tab.id === `tab-${ui.tab}`));
+    tabs.forEach((tab, i) => { tab.querySelector(".now")?.remove(); if (!solo && session.room.phase === ACT_IDS[i]) tab.append(h("span", { class: "now", title: "Your teacher is here" })); });
+    $("panels").replaceChildren(h("section", { class: "panel", role: "tabpanel", "aria-labelledby": `tab-${ui.tab}` }, panels[ui.tab]()));
+    const video = camQ("video");
+    if (cam.ctrl && video.paused) video.play().catch(() => {}); // moving the camera block between panels must not pause it
+  }
+  /** Cheap updates of live numbers without rebuilding the panel (keeps inputs and focus intact). */
+  function refreshLive() {
+    const r = session.room, set = (i, v) => { const el = $(i); if (el) el.textContent = v; };
+    set("my-m", fmt(session.me.w[0])); set("class-m", fmt(r.total));
+    const bar = $("class-bar"); if (bar) bar.style.width = `${clamp(((solo ? session.me.w[0] : r.total) / r.goal) * 100, 0, 100)}%`;
+    if (pedState.on && pedState.purpose === "race") { const el = $("live-speed"); if (el) el.firstChild.textContent = fmt(pedSpeed(ped.cadence()), 1); set("live-steps", `${pedState.count} steps`); }
+    tabs.forEach((tab, i) => { const want = !solo && r.phase === ACT_IDS[i], has = !!tab.querySelector(".now"); if (want !== has) render(); });
+  }
+  render();
+
+  // ---------- Loop: flush messages, stopwatch, diagnostics ----------
+  setInterval(() => {
+    session.flush();
+    if (watch.start && $("watch-time")) $("watch-time").firstChild.textContent = ((performance.now() - watch.start) / 1000).toFixed(1);
+    if (pedState.on) { refreshLive(); if (pedState.purpose === "race" && performance.now() / 1000 - (pedState.lastAt ?? pedState.start) > 2.5 && pedState.count >= 6) { stopPed(); render(); } }
+    const d = ped.diagnostics(), camLive = cam.ctrl && performance.now() - cam.frameAt < 1500;
+    $("p-diag").textContent = [cam.ctrl ? `camera ${camLive ? `${tracker.state.fps} fps` : "waiting"} · body ${tracker.state.full ? "✓" : "✗"}` : null, pedState.on ? `motion ${d.hz.toFixed(0)} Hz · ${pedState.count} steps` : null,
+      `height ${session.me.h} cm`, solo ? "on my own" : `relay ${netStatus} · sent ${net.sent}`, room ? `room ${room}` : null].filter(Boolean).join(" · ");
+  }, 150);
+  addEventListener("pagehide", () => { session.msg("bye"); stopSensors(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopPed(); else { session.dirty = true; session.lastSend = -1e9; } });
+  if (net) { net.subscribe(t.all); net.connect(); }
+}
+
+// ---------- Presenter ----------
+async function presenter(room) {
+  const jwk = store.get(`milestone:key:${room}`);
+  const key = jwk ? await presenterKey(jwk).catch(() => null) : null;
+  if (!key || key.room !== room) return landing(`This browser does not hold the presenter key for room ${room}. Create a new room, or open the presenter link in the browser that created it.`);
+  $("presenter").hidden = false;
+  document.title = `Milestone · ${room} · presenter`;
+  const t = topics(room), joinURL = `${location.origin}${location.pathname}?room=${room}`;
+  /** @type {{bus:LocalBus, client:any, kids:any[], timer:any}|null} */ let sim = null;
+  const deliver = async (_to, data) => {
+    const envelope = await key.sign(data);
+    net.publish(t.all, envelope);
+    sim?.client.publish(t.all, envelope);
+  };
+  const game = new MilestoneRoom({ send: deliver });
+  const stateKey = `milestone:state:${room}`;
+  try { const saved = localStorage.getItem(stateKey); if (saved) game.restore(saved); } catch { /* fresh room */ }
+  // Bookmarkable view: QR pinned, names shown, goal and places.
+  const ui = { qr: params.get("qr") === "1", names: params.get("names") !== "0", replay: null, celebrated: false };
+  if (params.get("goal")) game.goal = clamp(+params.get("goal") || 1000, 10, 100000);
+  if (params.get("places")) game.setPlaces(params.get("places").split(";").map((s) => { const [name, km] = s.split("~"); return { name, km: +km }; }).filter((p) => p.name && p.km > 0));
+  let netStatus = "connecting";
+  const net = new MqttClient({
+    prefix: "msh", maxBytes: 4000,
+    onMessage: (_topic, msg) => game.handle(msg),
+    onStatus: (status) => { netStatus = status; $("h-dot").classList.toggle("live", status === "live"); $("h-net").textContent = { live: "Live", connecting: "Connecting", reconnecting: "Reconnecting…", closed: "Offline" }[status]; },
+    onLive: () => deliver("all", { t: "hi" }), // phones re-send their numbers after the presenter reconnects or reloads
+  });
+  net.subscribe(t.up); net.connect();
+  setInterval(() => game.tick(), 250);
+  let savedVersion = -1;
+  setInterval(() => { if (game.version !== savedVersion) { savedVersion = game.version; try { localStorage.setItem(stateKey, game.serialize()); } catch { /* storage full: the room still runs */ } } }, 3000);
+
+  $("room-code").textContent = room; $("join-url").textContent = joinURL.replace(/^https?:\/\//, "");
+  const qrSrc = (size) => `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=0&data=${encodeURIComponent(joinURL)}`;
+  $("qr").src = qrSrc(420); $("qr").onerror = () => { $("qr").hidden = true; };
+  $("copy").onclick = async () => { try { await navigator.clipboard.writeText(joinURL); toast("Join link copied"); } catch { toast(joinURL, 8000); } };
+  const applyURL = () => {
+    const url = new URL(location.href);
+    url.searchParams.set("qr", ui.qr ? "1" : "0"); url.searchParams.set("names", ui.names ? "1" : "0"); url.searchParams.set("goal", String(game.goal));
+    url.searchParams.set("places", game.places.map((p) => `${p.name}~${p.km}`).join(";"));
+    history.replaceState(null, "", url);
+    $("pin").classList.toggle("on", ui.qr); $("names").classList.toggle("on", ui.names); $("goal").value = String(game.goal);
+  };
+  $("pin").onclick = () => { ui.qr = !ui.qr; applyURL(); draw(true); };
+  $("names").onclick = () => { ui.names = !ui.names; applyURL(); draw(true); };
+  $("goal").onchange = () => { game.setGoal(+$("goal").value); ui.celebrated = false; applyURL(); draw(true); };
+  $("fullscreen").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
+
+  // Places editor
+  function placesEditor() {
+    const rows = game.places.map((p, i) => h("div", { class: "row" },
+      h("input", { type: "text", name: `place-${i}`, value: p.name, "aria-label": "Place name", maxlength: 30, onchange: (e) => { game.places[i] = { ...p, name: e.target.value }; game.setPlaces(game.places); applyURL(); } }),
+      h("input", { type: "number", name: `km-${i}`, value: p.km, min: 0.01, step: "any", "aria-label": "Kilometres", onchange: (e) => { game.places[i] = { ...p, km: +e.target.value }; game.setPlaces(game.places); applyURL(); } }),
+      h("button", { class: "icon-btn", style: "width:36px;height:36px", title: "Remove", "aria-label": `Remove ${p.name}`, onclick: () => { game.setPlaces(game.places.filter((_, j) => j !== i)); applyURL(); placesEditor(); } }, h("i", { class: "bi bi-x" }))));
+    $("places-edit").replaceChildren(h("span", { class: "eyebrow" }, "Places (name · km)"), ...rows,
+      h("button", { class: "btn small", onclick: () => { game.setPlaces([...game.places, { name: "New place", km: 1 }]); applyURL(); placesEditor(); } }, h("i", { class: "bi bi-plus" }), "Add a place"),
+      h("span", { class: "muted", style: "font-size:13px" }, "Use real places: school to a market, a park, a relative's home (Google Maps gives km)."));
+  }
+  placesEditor();
+
+  // Controls
+  const go = (phase) => { game.setPhase(phase); ui.replay = null; draw(true); };
+  $("prev").onclick = () => go(PHASES[Math.max(0, PHASES.indexOf(game.phase) - 1)]);
+  $("next").onclick = () => go(PHASES[Math.min(PHASES.length - 1, PHASES.indexOf(game.phase) + 1)]);
+  $("pause-btn").onclick = () => { game.togglePause(); draw(true); };
+  $("reveal").onclick = () => { game.toggleReveal(); ui.replay = null; draw(true); };
+  $("replay").onclick = () => startReplay();
+  const confirmTwice = (button, label, action) => {
+    let armed = 0;
+    button.onclick = () => {
+      if (Date.now() - armed < 3000) { action(); armed = 0; button.lastChild.textContent = label; return; }
+      armed = Date.now(); button.lastChild.textContent = "Click again to confirm";
+      setTimeout(() => { button.lastChild.textContent = label; }, 3000);
+    };
+  };
+  const clearLabel = () => `Reset ${ACTS.find((a) => a.id === game.phase)?.name ?? "act"}`;
+  $("clear").onclick = null;
+  confirmTwice($("clear"), "Reset act", () => {
+    if (!ACT_IDS.includes(game.phase)) return toast("Pick an activity first.");
+    game.clear(game.phase); ui.celebrated = false; ui.replay = null; toast(`${clearLabel()}: everyone's ${game.phase} numbers are cleared.`); draw(true);
+  });
+  confirmTwice($("new-room"), "New room", async () => { const next = await presenterKey(); store.set(`milestone:key:${next.room}`, next.jwk); location.search = `?room=${next.room}&present`; });
+  addEventListener("keydown", (e) => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey || e.altKey) return;
+    const act = { ArrowRight: () => $("next").click(), ArrowLeft: () => $("prev").click(), " ": () => $("pause-btn").click(), r: () => $("reveal").click(), p: () => $("replay").click(), q: () => $("pin").click(), n: () => $("names").click() }[e.key];
+    if (act) { e.preventDefault(); act(); }
+  });
+
+  // Exports
+  const download = (blob, name) => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+  $("export-json").onclick = () => download(new Blob([JSON.stringify(summary(game), null, 1)], { type: "application/json" }), `milestone-${room}-summary.json`);
+  $("export-csv").onclick = () => { const text = csv(game); if (text.split("\n").length < 2) return toast("Nobody has ticked consent yet."); download(new Blob([text + "\n"], { type: "text/csv" }), `milestone-${room}-students.csv`); };
+  for (const b of document.querySelectorAll("details.menu .items > .btn[id], details.menu .items > .btn[data-sim]")) b.addEventListener("click", () => { b.closest("details").open = false; });
+
+  // Simulation: virtual students on an in-memory bus, running the real phone protocol and signature checks.
+  for (const b of document.querySelectorAll("[data-sim]")) b.onclick = () => {
+    sim ??= (() => {
+      const bus = new LocalBus({ loss: 0.02, delay: 40 });
+      const client = bus.client({ onMessage: (_topic, msg) => game.handle(msg) });
+      client.subscribe(t.up); client.connect();
+      const kids = [];
+      return { bus, client, kids, timer: setInterval(() => kids.forEach((k) => k.step(100)), 100) };
+    })();
+    const verify = verifier(room), n = Number(b.dataset.sim);
+    for (const plan of simulatedClass(n, { seed: Date.now() % 1e6, chaos: $("chaos").checked })) sim.kids.push(virtualWalker({ bus: sim.bus, room, verify, plan }));
+    setTimeout(() => deliver("all", { t: "hi" }), 500);
+    toast(`${n} virtual students joining. Press Next to start the activities.`, 5000);
+  };
+  $("sim-stop").onclick = () => {
+    if (sim) { clearInterval(sim.timer); sim.kids.forEach((k) => k.stop()); sim.client.close(); }
+    sim = null;
+    const freed = game.release((id) => VIRTUAL_ID.test(id));
+    toast(freed ? `Removed ${freed} virtual students.` : "No virtual students to remove.");
+    draw(true);
+  };
+
+  // ---------- Drawing ----------
+  const nameOf = (w) => (ui.names && !w.hidden && w.n) || AVATARS[w.a][1];
+  const face = (w) => AVATARS[w.a][0];
+  const toggleHidden = (w) => { w.hidden = !w.hidden; game.version++; draw(true); };
+  const log = (v, lo, hi, width) => ((Math.log10(clamp(v, lo, hi)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo))) * width;
+  /** Stacks markers on a line without overlap: each goes in the lowest row with room. */
+  function swarm(items, gap) {
+    const rows = [];
+    return items.sort((a, b) => a.x - b.x).map((it) => {
+      let row = rows.findIndex((last) => it.x - last >= gap);
+      if (row < 0) { row = rows.length; rows.push(-Infinity); }
+      rows[row] = it.x;
+      return { ...it, row };
+    });
+  }
+  const logAxis = (ticks, lo, hi, width, y) => h("g", {}, h("line", { x1: 0, x2: width, y1: y, y2: y, stroke: css("--line"), "stroke-width": 3 }),
+    ticks.map((v) => { const x = log(v, lo, hi, width); return h("g", {}, h("line", { x1: x, x2: x, y1: y - 6, y2: y + 6, stroke: css("--muted") }), h("text", { x, y: y + 26, "text-anchor": "middle", "font-size": 18, fill: css("--muted") }, fmt(v))); }));
+
+  const views = {
+    lobby() {
+      const people = game.list();
+      return [h("h2", {}, LOBBY.title), h("div", { class: "big-qr" }, h("img", { src: qrSrc(600), alt: "QR code to join this class" }),
+        h("div", { class: "howto" }, h("div", { class: "room-code", style: "font-size:clamp(36px,5vw,64px)" }, room), h("div", { class: "url" }, joinURL.replace(/^https?:\/\//, "")),
+          h("ol", {}, h("li", {}, "Scan with a phone, or open the link on a laptop."), h("li", {}, "Pick an animal. Type your height."), h("li", {}, "Wait for the first milestone!")))),
+      h("div", { class: "sub" }, people.length ? `${people.length} joined` : "Nobody yet. Try Simulate to rehearse."), wall(people, (w) => w.s.length ? "👣" : "")];
+    },
+    guess() {
+      const people = game.list(), W = 1000, steps = people.filter((w) => w.g[0]), mins = people.filter((w) => w.g[1]);
+      // Rows shrink as the swarm grows, so each strip is at most ~220 units tall for 3 or 300 guesses.
+      const layout = (list, i, lo, hi) => { const gap = list.length > 60 ? 12 : 30, placed = swarm(list.map((w) => ({ w, x: log(w.g[i], lo, hi, W) })), gap), rows = Math.max(0, ...placed.map((p) => p.row)) + 1; return { placed, rows, rowH: Math.min(30, 220 / rows) }; };
+      const strip = ({ placed, rows, rowH }, i, lo, hi, ticks, label, y0) => h("g", { transform: `translate(0 ${y0})` }, h("text", { x: 0, y: -14 - rows * rowH - 14, "font-size": 22, "font-weight": 800 }, label),
+        placed.map((p) => h("text", { x: p.x, y: -14 - p.row * rowH, "text-anchor": "middle", "font-size": Math.min(26, rowH * 0.95), class: "mark" }, face(p.w), h("title", {}, `${fmt(p.w.g[i])}`))), logAxis(ticks, lo, hi, W, 0));
+      const l1 = layout(steps, 0, 10, 1e6), l2 = layout(mins, 1, 1, 1e4), y1 = 60 + l1.rows * l1.rowH, y2 = y1 + 110 + l2.rows * l2.rowH;
+      return [h("h2", {}, "How many of your steps make 1 km?"), h("div", { class: "sub" }, `${steps.length} of ${people.length} guessed. Every face is one guess.`),
+        h("svg", { viewBox: `-20 0 ${W + 40} ${y2 + 40}`, role: "img", "aria-label": "Guesses on a scale from 10 to a million" },
+          strip(l1, 0, 10, 1e6, [10, 100, 1000, 10000, 100000, 1000000], "Steps in 1 km", y1),
+          strip(l2, 1, 1, 1e4, [1, 10, 100, 1000, 10000], "Minutes to walk 1 km", y2)),
+        steps.length > 2 ? h("div", { class: "sub" }, `Smallest guess ${fmt(Math.min(...steps.map((w) => w.g[0])))}, biggest ${fmt(Math.max(...steps.map((w) => w.g[0])))}: the biggest is ${fmt(Math.max(...steps.map((w) => w.g[0])) / Math.min(...steps.map((w) => w.g[0])))} times the smallest. Who's right?`) : null];
+    },
+    step() {
+      if (game.reveal) return revealSteps();
+      const people = game.list(), measured = people.filter((w) => w.s.length), W = 1000, max = Math.ceil(Math.max(100, ...measured.flatMap((w) => w.s.map((s) => s[0]))) / 10) * 10, X = (cm) => (cm / max) * W;
+      // A dot histogram in 3 cm bins. Rows shrink as columns grow, so the chart stays the same height for 3 or 300 people.
+      const bins = new Map();
+      for (const w of measured) { const b = Math.floor(normalStep(w) / 3); bins.set(b, [...(bins.get(b) ?? []), w]); }
+      const tallest = Math.max(1, ...[...bins.values()].map((v) => v.length)), rowH = Math.min(36, 300 / tallest), base = 50 + Math.min(tallest * rowH, 300) + 10;
+      const placed = [...bins].flatMap(([b, ws]) => ws.map((w, row) => ({ w, row, x: X(b * 3 + 1.5) })));
+      const med = game.classStep();
+      const ruler = h("g", { transform: `translate(0 ${base})` },
+        h("rect", { x: 0, y: 0, width: W, height: 46, rx: 6, fill: css("--cap"), stroke: css("--stone-ink"), "stroke-width": 2 }),
+        Array.from({ length: max + 1 }, (_, cm) => cm % 5 ? null : h("line", { x1: X(cm), x2: X(cm), y1: 0, y2: cm % 10 ? 12 : 20, stroke: "#1c1c1a", "stroke-width": cm % 10 ? 1 : 2 })),
+        Array.from({ length: max / 10 + 1 }, (_, i) => h("text", { x: X(i * 10), y: 40, "text-anchor": "middle", "font-size": 16, "font-weight": 800, style: "fill:#1c1c1a" }, i * 10)),
+        h("text", { x: W, y: 72, "text-anchor": "end", "font-size": 18, fill: css("--muted") }, "centimetres"));
+      const marks = placed.map((p) => {
+        const y = base - 6 - p.row * rowH, others = p.w.s.filter((s) => s[3] !== "normal");
+        return h("g", { class: "mark" }, others.map((s) => h("g", {}, h("line", { x1: p.x, x2: X(s[0]), y1: y - rowH * 0.3, y2: base - 4, stroke: css(s[3] === "baby" ? "--blue" : "--hot"), "stroke-dasharray": "4 4", "stroke-width": 1.5, opacity: 0.55 }), h("text", { x: X(s[0]), y: base - 6, "text-anchor": "middle", "font-size": 16 }, s[3] === "baby" ? "👶" : "🦒"))),
+          h("text", { x: p.x, y, "text-anchor": "middle", "font-size": Math.min(28, rowH * 0.95) }, face(p.w), h("title", {}, `${nameOf(p.w)}: ${fmt(normalStep(p.w))} cm${oddStep(normalStep(p.w)) ? " (really?)" : ""}`)), oddStep(normalStep(p.w)) ? h("text", { x: p.x + 14, y: y - 12, "font-size": 18, "font-weight": 900, fill: css("--hot") }, "?") : null);
+      });
+      const medLine = med ? h("g", {}, h("line", { x1: X(med), x2: X(med), y1: 22, y2: base + 46, stroke: css("--sign"), "stroke-width": 4 }), h("text", { x: X(med), y: 14, "text-anchor": "middle", "font-size": 20, "font-weight": 900, fill: css("--sign") }, `Class step ${fmt(med)} cm`)) : null;
+      const sorted = measured.filter(trustedStep).map((w) => [trustedStep(w), w]).sort((a, b) => a[0] - b[0]);
+      return [h("h2", {}, "How long is your step?"),
+        h("div", { class: "stats" }, stat(`${measured.length}/${people.length}`, "measured"), med ? stat(fmt(med), "cm: our middle step") : null, med ? stat(fmt(stepsPerKm(med)), "of those steps make 1 km") : null, stat(fmt(people.filter((w) => w.k).length), "worked it out")),
+        measured.length ? h("svg", { viewBox: `-30 0 ${W + 70} ${base + 90}`, role: "img", "aria-label": "Everyone's step on a ruler" }, medLine, marks, ruler) : h("div", { class: "empty" }, "Footprints land here as people measure."),
+        sorted.length > 1 ? h("div", { class: "sub" }, "Longest step: ", h("b", {}, `${face(sorted.at(-1)[1])} ${nameOf(sorted.at(-1)[1])} ${fmt(sorted.at(-1)[0])} cm`), " · shortest: ", h("b", {}, `${face(sorted[0][1])} ${nameOf(sorted[0][1])} ${fmt(sorted[0][0])} cm`), ". Who needs more steps for 1 km?") : null];
+    },
+    race() {
+      if (game.reveal) return revealMinutes();
+      const now = Date.now(), people = game.list(), { live, top } = game.fastest(now);
+      const active = people.filter((w) => (w.live && now - w.live.at < 4000) || w.r.length).sort((a, b) => (b.live && now - b.live.at < 4000 ? b.live.sp : 0) - (a.live && now - a.live.at < 4000 ? a.live.sp : 0) || (latestRun(b) ?? 0) - (latestRun(a) ?? 0)).slice(0, 40);
+      return [h("h2", {}, "How fast do you walk?"),
+        live ? h("div", { class: "banner" }, h("span", { class: "face" }, face(live)), `${nameOf(live)} is fastest right now: ${fmt(live.live.sp, 1)} m/s`) : h("div", { class: "sub" }, "Walk or run across your camera. Speedometers light up live."),
+        h("div", { class: "cols" }, active.length ? h("div", { class: "gauges" }, active.map((w) => gauge(w, now, w === live))) : h("div", { class: "empty" }, "Nobody is moving yet."),
+          h("div", { class: "card" }, h("h3", { style: "margin-bottom:6px" }, "Fastest today"), top.length ? h("table", { class: "board" }, h("tbody", {}, top.slice(0, 8).map((w, i) => h("tr", {}, h("td", {}, `${["🥇", "🥈", "🥉"][i] ?? i + 1} ${face(w)} ${nameOf(w)}`), h("td", { class: "n" }, `${fmt(w.top, 1)} m/s`), h("td", { class: "n muted" }, duration(minutesPerKm(w.top))))))) : h("p", { class: "muted" }, "No runs yet."),
+            h("p", { class: "muted", style: "font-size:14px" }, `Grown-ups walk about 1.4 m/s. A cheetah sprints at ${fmt(GHOSTS[3].mps, 0)} m/s.`)))];
+    },
+    walk() {
+      if (game.reveal) return revealPlaces();
+      const people = game.list(), total = game.total(), goal = game.goal, { mpm, eta } = game.pace(), contributors = people.filter((w) => w.w[0] > 0).sort((a, b) => b.w[0] - a.w[0]);
+      const done = total >= goal;
+      // The overlay lives outside the stage (which is rebuilt as numbers arrive), so the confetti animation is not restarted.
+      // Celebrate crossing the goal live, not every time the presenter reloads a room that already made it.
+      if (!done) ui.short = true;
+      if (done && ui.short && !ui.celebrated) { ui.celebrated = true; const el = celebrate(total, contributors.length); $("stage").parentElement.append(el); setTimeout(() => el.remove(), 12000); }
+      const out = [h("h2", {}, `Walk ${goal >= 1000 ? `${fmt(goal / 1000, 1)} km` : `${goal} m`} together`),
+        h("div", { class: "stats" }, stat(fmt(total), `metres of ${fmt(goal)}`), stat(pitches(total).replace(/^about /, "≈ "), "laid end to end"), stat(mpm ? `${fmt(mpm)} m` : "–", "per minute right now"),
+          stat(done ? "Done!" : eta != null ? duration(eta) : "–", done ? "we made it" : "to go at this pace")),
+        road(total, goal, contributors),
+        contributors.length ? wall(contributors.slice(0, 40), (w) => `${fmt(w.w[0])} m`) : h("div", { class: "empty" }, "Start walking! Every step on every phone adds up here.")];
+      return out;
+    },
+  };
+  const stat = (n, label) => h("div", { class: "stat" }, h("div", { class: "num" }, n), h("div", { class: "label" }, label));
+  // The stage is rebuilt every few seconds, so only chips not seen before get the entrance animation.
+  const seenChips = new Set();
+  const wall = (people, extra) => h("div", { class: "wall" }, people.map((w) => h("button", { class: `who ${game.status(w) === "away" ? "away" : ""} ${seenChips.has(w.id) ? "" : (seenChips.add(w.id), "new")}`, title: `${nameOf(w)}: click to ${w.hidden ? "show" : "hide"} the typed name`, onclick: () => toggleHidden(w) }, h("span", { class: "face" }, face(w)), nameOf(w), extra(w) ? h("span", { class: "muted" }, extra(w)) : null)));
+
+  function gauge(w, now, lead) {
+    const liveSp = w.live && now - w.live.at < 4000 ? w.live.sp : null, v = liveSp ?? latestRun(w) ?? 0, angle = (clamp(v, 0, 8) / 8) * 180 - 90, odd = v > MAX_SPEED;
+    const arc = (a0, a1, color) => { const p = (a) => [60 + 48 * Math.cos(((a - 180) * Math.PI) / 180), 60 + 48 * Math.sin(((a - 180) * Math.PI) / 180)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return h("path", { d: `M${x0} ${y0}A48 48 0 0 1 ${x1} ${y1}`, stroke: color, "stroke-width": 10, fill: "none" }); };
+    return h("div", { class: `gauge ${lead ? "lead" : ""}`, style: odd ? "opacity:.5" : null, title: odd ? `${nameOf(w)}: ${fmt(v, 1)} m/s? Faster than any child can run. Measure again?` : `${nameOf(w)}: ${fmt(v, 2)} m/s = ${fmt(kmh(v), 1)} km/h` },
+      h("div", { class: "name" }, `${face(w)} ${nameOf(w)}`),
+      h("svg", { viewBox: "0 0 120 66", "aria-hidden": "true" }, arc(0, 45, css("--sign")), arc(45, 90, css("--cap")), arc(90, 180, css("--hot")),
+        h("line", { class: "needle", x1: 60, y1: 60, x2: 60, y2: 18, stroke: css("--ink"), "stroke-width": 4, "stroke-linecap": "round", style: `transform:rotate(${angle}deg)` }), h("circle", { cx: 60, cy: 60, r: 6, fill: css("--ink") })),
+      h("div", { class: "v" }, `${fmt(v, 1)} m/s${odd ? "?" : ""}`, liveSp == null ? h("span", { class: "k" }, " last go") : null),
+      h("div", { class: "k" }, odd ? "Really? Measure again" : v > 0.05 ? `1 km in ${duration(minutesPerKm(v))}` : "–"));
+  }
+
+  /** The class walk as a road: a milestone every tenth of the goal, yellow paint up to how far we've got, faces at the front. */
+  function road(total, goal, contributors) {
+    const W = 1000, y = 70, f = clamp(total / goal, 0, 1), unit = goal / 10;
+    return h("svg", { viewBox: "-30 0 1060 170", role: "img", "aria-label": `${fmt(total)} of ${fmt(goal)} metres walked` },
+      h("rect", { x: -10, y, width: W + 20, height: 50, rx: 8, fill: css("--road") }),
+      h("line", { x1: 0, x2: W, y1: y + 25, y2: y + 25, stroke: css("--paint"), "stroke-width": 3, "stroke-dasharray": "18 16", opacity: 0.5 }),
+      h("rect", { x: 0, y: y + 21, width: W * f, height: 8, rx: 4, fill: css("--lane"), style: "transition:width .6s" }),
+      Array.from({ length: 11 }, (_, i) => { const x = i * 100, label = goal >= 1000 ? fmt((unit * i) / 1000, 2) : fmt(unit * i), body = goal >= 1000 ? "km" : "m";
+        return h("g", { transform: `translate(${x - 14} ${y - 46})` }, h("path", { d: "M0 40V14A14 14 0 0 1 28 14V40Z", fill: css("--stone"), stroke: css("--stone-ink"), "stroke-width": 2 }), h("path", { d: "M0 18V14A14 14 0 0 1 28 14V18Z", fill: total >= unit * i ? css("--cap") : css("--bg-2"), stroke: css("--stone-ink"), "stroke-width": 2 }),
+          h("text", { x: 14, y: 31, "text-anchor": "middle", "font-size": label.length > 3 ? 8 : 10, "font-weight": 900, style: "fill:#1c1c1a" }, label), h("text", { x: 14, y: 39, "text-anchor": "middle", "font-size": 6, "font-weight": 800, style: "fill:#1c1c1a" }, body)); }),
+      contributors.slice(0, 6).map((w, i) => h("text", { x: W * f - 8 - i * 22, y: y + 18 + (i % 2) * 22, "text-anchor": "middle", "font-size": 22, style: "transition:x .6s" }, face(w))),
+      h("text", { x: 0, y: y + 78, "font-size": 18, fill: css("--muted") }, "Start"), h("text", { x: W, y: y + 78, "text-anchor": "end", "font-size": 18, fill: css("--muted") }, `${fmt(goal)} m = ${pitches(goal)}`));
+  }
+
+  function celebrate(total, n) {
+    const colors = [css("--cap"), css("--hot"), css("--sign"), css("--blue")];
+    return h("div", { class: "celebrate", role: "dialog", "aria-label": "We made it", onclick: (e) => e.currentTarget.remove() },
+      h("div", { class: "confetti", "aria-hidden": "true" }, Array.from({ length: 60 }, (_, i) => h("i", { style: `left:${(i * 37) % 100}%;background:${colors[i % 4]};animation-delay:${(i % 12) * 0.2}s` }))),
+      h("div", {}, h("h2", {}, "We walked it! 🎉"), h("p", { class: "sub" }, `${fmt(total)} m together: ${pitches(total)}.`),
+        n ? h("p", { class: "sub" }, `${n} of us, so each walked about ${fmt(total / n)} m. ${fmt(game.goal)} ÷ ${n} = ${fmt(game.goal / n)}.`) : null,
+        h("p", { class: "muted" }, "Click to close")));
+  }
+
+  function revealSteps() {
+    const rows = game.guessVsReal(), W = 1000, lo = 10, hi = 1e6, list = [...rows].sort((a, b) => a.real - b.real).slice(0, 40), medGuess = median(rows.map((r) => r.guess)), medReal = median(rows.map((r) => r.real));
+    const medals = new Map(rows.slice(0, 3).map((r, i) => [r.w.id, ["🥇", "🥈", "🥉"][i]]));
+    const rowH = 30, top = 20;
+    return [h("h2", {}, "Guess vs real: steps in 1 km"),
+      rows.length ? h("div", { class: "sub" }, `We guessed ${fmt(medGuess)} (middle guess). The real number is about `, h("b", {}, fmt(medReal)), ` steps: ${medReal > medGuess ? `${fmt(medReal / medGuess, 1)}× more` : `${fmt(medGuess / medReal, 1)}× fewer`}!`) : h("div", { class: "empty" }, "Reveal shows students who have both guessed and measured."),
+      rows.length ? h("svg", { viewBox: `-210 0 ${W + 260} ${top + list.length * rowH + 50}`, role: "img", "aria-label": "Each student's guess (hollow) and real number (filled)" },
+        list.map((r, i) => { const y = top + i * rowH, gx = log(r.guess, lo, hi, W), rx = log(r.real, lo, hi, W);
+          return h("g", {}, h("text", { x: -12, y: y + 6, "text-anchor": "end", "font-size": 18 }, `${medals.get(r.w.id) ?? ""} ${face(r.w)} ${nameOf(r.w)}`),
+            h("line", { x1: gx, x2: rx, y1: y, y2: y, stroke: css("--muted"), "stroke-width": 3 }), h("circle", { cx: gx, cy: y, r: 8, fill: css("--bg"), stroke: css("--muted"), "stroke-width": 3 }, h("title", {}, `guess ${fmt(r.guess)}`)),
+            h("circle", { cx: rx, cy: y, r: 9, fill: css("--sign") }, h("title", {}, `real ${fmt(r.real)}`))); }),
+        logAxis([10, 100, 1000, 10000, 100000, 1000000], lo, hi, W, top + list.length * rowH + 4)) : null,
+      rows.length ? h("div", { class: "sub" }, "○ guess  ● real. 🥇🥈🥉 closest guesses.") : null];
+  }
+  function revealMinutes() {
+    const rows = game.minutesVsReal(), medals = new Map(rows.slice(0, 3).map((r, i) => [r.w.id, ["🥇", "🥈", "🥉"][i]]));
+    return [h("h2", {}, "Guess vs real: minutes for 1 km"),
+      rows.length ? h("table", { class: "board" }, h("thead", {}, h("tr", {}, h("th", {}, "Student"), h("th", { class: "n" }, "Speed"), h("th", { class: "n" }, "Guessed"), h("th", { class: "n" }, "Real"))),
+        h("tbody", {}, [...rows].sort((a, b) => a.real - b.real).slice(0, 30).map((r) => h("tr", {}, h("td", {}, `${medals.get(r.w.id) ?? ""} ${face(r.w)} ${nameOf(r.w)}`), h("td", { class: "n" }, `${fmt(latestRun(r.w), 1)} m/s`), h("td", { class: "n" }, duration(r.guess)), h("td", { class: "n" }, duration(r.real)))))) : h("div", { class: "empty" }, "Reveal shows students who have both guessed minutes and raced."),
+      h("div", { class: "sub" }, "Real = 1,000 m ÷ speed ÷ 60. Press Race replay to watch everyone race 1 km.")];
+  }
+  function revealPlaces() {
+    const step = game.classStep() ?? 45, walk = game.classWalk();
+    return [h("h2", {}, "Our places, in our steps"), h("div", { class: "sub" }, `Using our middle step (${fmt(step)} cm) and walking speed (${fmt(walk, 1)} m/s).`),
+      h("table", { class: "board" }, h("thead", {}, h("tr", {}, h("th", {}, "Place"), h("th", { class: "n" }, "Distance"), h("th", { class: "n" }, "Our steps"), h("th", { class: "n" }, "Walking"), h("th", { class: "n" }, "Cricket pitches"))),
+        h("tbody", {}, game.places.map((p) => h("tr", {}, h("td", {}, p.name), h("td", { class: "n" }, `${fmt(p.km, 2)} km`), h("td", { class: "n" }, fmt((p.km * KM_CM) / step)), h("td", { class: "n" }, duration(minutesPerKm(walk) * p.km)), h("td", { class: "n" }, fmt((p.km * 1000) / 20)))))),
+      h("div", { class: "sub" }, "Add your own places from the Places menu: the market, the park, a friend's house.")];
+  }
+
+  // ---------- Race replay: 1 real second = 1 minute ----------
+  /** The replay races WALKING speeds (the lesson: 1 km on foot takes a quarter of an hour); a runner-only student races their run, tagged 🏃. */
+  const walkSpeed = (w) => w.r.find((r) => r[0] < 2.2)?.[0] ?? latestRun(w);
+  function startReplay() {
+    const racers = game.list().filter((w) => walkSpeed(w) && walkSpeed(w) <= MAX_SPEED).sort((a, b) => walkSpeed(b) - walkSpeed(a));
+    if (!racers.length) return toast("Nobody has raced yet. Walk across a camera first (or Simulate).");
+    if (game.phase !== "race") game.setPhase("race");
+    // Large classes: race a spread of 24 (fastest, slowest and evenly in between).
+    const pick = racers.length <= 24 ? racers : Array.from({ length: 24 }, (_, i) => racers[Math.round((i * (racers.length - 1)) / 23)]);
+    ui.replay = { start: performance.now(), lanes: [...GHOSTS.map((g) => ({ ghost: g, mps: g.mps })), ...pick.map((w) => ({ w, mps: walkSpeed(w) }))] };
+    draw(true);
+  }
+  function replayView(now) {
+    const r = ui.replay, minutes = (now - r.start) / 1000, W = 1000, laneH = clamp(680 / r.lanes.length, 20, 34), top = 40, finish = (l) => minutesPerKm(l.mps), fs = Math.min(18, laneH * 0.62);
+    const slowest = Math.max(...r.lanes.filter((l) => !l.ghost).map(finish));
+    if (minutes > slowest + 3) { ui.replay = null; return views[game.phase](); }
+    return [h("div", { style: "display:flex;align-items:baseline;gap:24px;flex-wrap:wrap" }, h("h2", {}, "Walk 1 km: who gets there first?"), h("span", { class: "num", style: "font-size:clamp(32px,4vw,56px);color:var(--hot)" }, `⏱ ${fmt(Math.min(minutes, 999), 1)} min`)),
+      h("div", { class: "sub" }, "Everyone's walking speed over 1 km (🏃 = only ran). ", h("b", {}, "1 second here = 1 minute"), "."),
+      h("svg", { viewBox: `-190 0 ${W + 340} ${top + r.lanes.length * laneH + 20}`, role: "img", "aria-label": "Race replay" },
+        h("line", { x1: W, x2: W, y1: 10, y2: top + r.lanes.length * laneH, stroke: css("--hot"), "stroke-width": 4, "stroke-dasharray": "8 6" }), h("text", { x: W, y: 24, "text-anchor": "middle", "font-size": 18, "font-weight": 900 }, "1 km"),
+        r.lanes.map((l, i) => {
+          const y = top + i * laneH + laneH / 2, done = minutes >= finish(l), x = Math.min(W, l.mps * 60 * minutes);
+          return h("g", {}, h("rect", { x: 0, y: y - laneH / 2 + 2, width: W, height: laneH - 4, rx: 4, fill: l.ghost ? css("--bg-2") : css("--road"), opacity: l.ghost ? 1 : 0.85 }),
+            h("text", { x: -10, y: y + fs / 3, "text-anchor": "end", "font-size": fs }, l.ghost ? l.ghost.name : `${l.mps >= 2.2 ? "🏃 " : ""}${nameOf(l.w)}`),
+            h("text", { x, y: y + fs / 2.4, "text-anchor": "middle", "font-size": fs * 1.3 }, l.ghost ? l.ghost.e : face(l.w)),
+            h("text", { x: W + 14, y: y + fs / 3, "font-size": fs * 0.95, "font-weight": done ? 900 : 400, fill: done ? css("--ink") : css("--muted") }, done ? duration(finish(l)) : l.ghost?.name === "Tortoise" ? `needs ${duration(finish(l))}` : ""));
+        }))];
+  }
+
+  // ---------- Frame: views re-render at 4 Hz, the replay at 30 fps ----------
+  const stage = $("stage");
+  let lastDraw = 0, lastVersion = -1, lastPhase = null;
+  function draw(force = false) {
+    const now = performance.now(), since = now - lastDraw;
+    // Rebuild only when something changed: room data, live race speeds (≤ 4 Hz), the replay, or every 2 s for away/pace.
+    // A steady stage keeps hover tooltips and clicks on student chips working.
+    if (!force && !ui.replay && !(game.version !== lastVersion && since >= 250) && !(game.phase === "race" && since >= 250) && since < 2000) return;
+    lastDraw = now;
+    const phase = game.phase, act = ACTS.find((a) => a.id === phase);
+    // Stepper, script and buttons
+    if (phase !== lastPhase || force) {
+      $("stepper").replaceChildren(...PHASES.map((p, i) => h("button", { "aria-current": p === phase ? "step" : null, title: i ? ACTS[i - 1].title : "Join", onclick: () => go(p) }, stoneEl(i ? String(i) : "0", i ? ACTS[i - 1].name : "Join"), i ? ACTS[i - 1].name : "Join")));
+      const script = act ?? LOBBY;
+      $("script").replaceChildren(...[h("div", { class: "eyebrow" }, "Say this"), h("ol", {}, script.say.map((s) => h("li", {}, s))), act ? h("div", { class: "q" }, act.ask) : null].filter(Boolean));
+      $("reveal").disabled = !act?.reveal; $("reveal").lastChild.textContent = act?.reveal ? ` ${game.reveal ? "Hide" : act.reveal}` : " Reveal";
+      $("replay").disabled = phase !== "race" && phase !== "step";
+      $("pause-btn").classList.toggle("on", game.paused); $("pause-btn").lastChild.textContent = game.paused ? " Resume" : " Eyes up";
+      $("prev").disabled = phase === "lobby"; $("next").disabled = phase === "walk";
+      $("qr-panel").hidden = phase === "lobby"; // the lobby shows a big QR already
+      lastPhase = phase;
+    }
+    const content = ui.replay ? replayView(now) : views[phase]();
+    const pinned = ui.qr && phase !== "lobby" ? h("div", { style: "position:sticky;top:0;align-self:flex-end;z-index:4;background:#fff;padding:8px;border-radius:12px;box-shadow:var(--shadow);text-align:center;color:#1c1c1a" }, h("img", { src: qrSrc(300), alt: "QR code to join", style: "width:min(22vh,200px);display:block" }), h("b", { style: "font:900 20px var(--display);letter-spacing:.1em" }, room)) : null;
+    stage.replaceChildren(...[pinned, game.paused ? h("div", { class: "paused-badge" }, "👀 Eyes up: phones are paused") : null, ...content].filter(Boolean));
+    $("h-count").textContent = String(game.counts().live);
+    lastVersion = game.version;
+  }
+  function frame() { requestAnimationFrame(frame); draw(); }
+  frame();
+  applyURL();
+  onTheme = () => draw(true);
+}
+</script>
+</body>
+</html>

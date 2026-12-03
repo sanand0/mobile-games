@@ -1,5 +1,26 @@
 # Prompts
 
+## Distances, 03 Dec 2026
+
+<!--
+cd ~/code/mobile-games/
+claude --model opus --effort high
+-->
+
+See `~/Dropbox/notes/transcripts/2026-11-27 AI Era Homework SNS.md` for context, where I (Anand) said I'd:
+
+> send you a link which you can share on the screen and tell the students, "Scan this. You are on Zoom, or scan this QR code, whatever. Tell them to keep the phone far away from them so that it can see them walking at least five steps. And tell them, walk five steps." It will measure the distance. The first step was 1/2 m, second step was 1/2 m, etc. Then they'll say, "Oh, well, take small steps." "Okay, now it is only 1/4 m."
+>
+> And then tell them, "Now from this end of this room to this end of the room, walk. How long is that? Walk 15 times." And it'll count. "Now you have walked only 100 m or well, more like 15 m. If you do this for," and it took you, whatever, 60 seconds, 1 minute. "So, if you keep walking like this for 2 hours, that is 1 km," is the kind of engagement that you can have.
+>
+> And a speedometer that shows a dashboard for each student how fast they were walking. Now suddenly, one student will start running. "Okay, you are the fastest right now on camera." Now somebody else says, "No, I will I will overtake." Let them run. "Now you will take only about 1 hour 15 minutes, but it's still going to take you a long time to cover 1 km, so that's how far a kilometer is." Is an example of something that we can create. I'm not saying this is specifically the right thing to do, but is what popped into my head. I'll share something on Monday.
+
+Think about this. How would you convert this into an engaging classroom activity for 1-40 students who will be joining in either via desktop or via phone that teaches them distances?
+
+Plan thoughtfully using relevant skills. Aim to teach AND engage. Implement and test.
+
+<!-- claude --resume a95411f0-a9ff-433d-820c-6ff78faac21e -->
+
 ## Pass the Panda, 26 Oct 2026
 
 <!--

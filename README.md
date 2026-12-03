@@ -11,6 +11,7 @@ Collaborative browser games for 2 to 300 phones, in person or remote. The presen
 | [Voice Choir](https://sanand0.github.io/mobile-games/voice-choir/) | Each phone hums a target note; the presenter screen shows voices converging into chords. Pitch is detected on the phone; no audio is uploaded. ([details](voice-choir/README.md)) | Microphone |
 | [Tidal Garden](https://sanand0.github.io/mobile-games/tidel-garden/) | A shared generative artwork: tilt bends currents, sway grows light, shake releases blooms. | Tilt, sway, shake |
 | [Gravity Lab](https://sanand0.github.io/mobile-games/pendulum-gravity/) | Time a pendulum with the motion sensor or a stopwatch and calculate Earth's gravity. For Classes 6–8. | Motion or stopwatch |
+| [Milestone](https://sanand0.github.io/mobile-games/milestone/) | A Class 4 lesson on kilometres: guess, let the camera measure your step and walking speed, work out your steps per km, race a cheetah, then walk 1 km together. Pose is detected on the phone; no video is uploaded. ([details](milestone/README.md)) | Camera, motion |
 
 ## Run locally
 
